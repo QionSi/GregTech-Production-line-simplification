@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -287,24 +288,29 @@ public class MTEPetrochemicalComplex extends MTEExtendedPowerMultiBlockBase<MTEP
         return com.qionsi.simplification.recipe.ModRecipeMaps.petrochemicalComplexRecipes;
     }
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.petrochemicalComplex.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Petrochemical Complex")
-            .addInfo("Processes Oil into various chemical products in a single step")
-            .addInfo("Combines distillation, cracking, reforming and separation into one machine")
-            .addInfo("All you have to do is supply the raw materials")
-            .addInfo("How does it manage to do all that inside such a small machine??")
+            .addInfo(lang("line1"))
+            .addInfo(lang("line2"))
+            .addInfo(lang("line3"))
+            .addInfo(lang("line4"))
             .addSeparator()
             .addStaticParallelInfo(BASE_PARALLELS)
             .addDynamicMultiplicativeParallelInfo(2, TooltipTier.VOLTAGE)
             .addPerfectOCInfo()
             .addSupportMultiAmp()
-            .addInfo("Accepts recipes of any voltage, whatever tier the energy hatches are")
+            .addInfo(lang("anyVoltage"))
             .addSeparator()
             // beginStructureBlock takes width, height and depth in that order, all three read off the blueprint so an
             // edit to the structure keeps the tooltip correct.
-            .addInfo("\u6dfb\u52a0\u6a21\u7ec4\uff1aSimplification")
+            .addInfo(lang("credits"))
             .beginStructureBlock(
                 StructureBlueprintFile.width(shape),
                 StructureBlueprintFile.height(shape),
@@ -312,14 +318,14 @@ public class MTEPetrochemicalComplex extends MTEExtendedPowerMultiBlockBase<MTEP
                 true)
             .addController(
                 "Front slice, level " + (VERTICAL_OFF_SET + 1) + " from the top, column " + (HORIZONTAL_OFF_SET + 1))
-            .addCasing(MIN_BRONZE_CASINGS + "+", "Bronze Plated Bricks", false)
-            .addCasing(MIN_SOLID_STEEL_CASINGS + "+", "Solid Steel Machine Casing", false)
-            .addEnergyHatch("1+", "Bottom level of the steel tower", 1)
-            .addMaintenanceHatch("1", "Bottom level of the steel tower", 1)
-            .addInputHatch("1+", "Bottom level of the steel tower", 1)
-            .addOutputHatch("1+", "Steel above the bottom level", 4)
-            .addInputBus("1+", "Any Bronze Plated Bricks", 2)
-            .addOutputBus("1+", "Any Bronze Plated Bricks", 2)
+            .addCasing(MIN_BRONZE_CASINGS + "+", lang("bronzeCasing"), false)
+            .addCasing(MIN_SOLID_STEEL_CASINGS + "+", lang("steelCasing"), false)
+            .addEnergyHatch("1+", lang("bottomLevel"), 1)
+            .addMaintenanceHatch("1", lang("bottomLevel"), 1)
+            .addInputHatch("1+", lang("bottomLevel"), 1)
+            .addOutputHatch("1+", lang("aboveBottom"), 4)
+            .addInputBus("1+", lang("anyBronze"), 2)
+            .addOutputBus("1+", lang("anyBronze"), 2)
             .addMufflerHatch("1", "Middle of the top level", 3)
             .toolTipFinisher();
         return tt;

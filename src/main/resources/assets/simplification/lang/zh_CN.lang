@@ -1,40 +1,42 @@
-# Simplification 模组的中文语言文件。
-# 键名格式说明：
-#   - 机器名称使用 "gt.blockmachines.<机器内部名>.name"
-#   - 配方池 / NEI 页面标题直接使用配方池的 unlocalizedName
+# Simplification 语言文件 —— 按机器分组，便于维护
 
-# 机器
+# ============================================================================
+# 石油化工综合体 / Petrochemical Complex
+# ============================================================================
 gt.blockmachines.multimachine.petrochemicalcomplex.name=石油化工综合体
-gt.blockmachines.multimachine.rareearthcomplex.name=稀土综合处理
 
-# 配方池
-simplification.recipe.petrochemical_complex=石油化工综合体
+# ============================================================================
+# 稀土综合处理 / Rare Earth Processing Complex
+# ============================================================================
+gt.blockmachines.multimachine.rareearthcomplex.name=稀土综合处理
+simplification.tooltip.rareEarth.tip.anyCasing=任意化学惰性机械方块
+simplification.tooltip.rareEarth.tip.anyVoltage=配方电压不受能源仓等级限制
+simplification.tooltip.rareEarth.tip.casing=化学惰性机械方块
+simplification.tooltip.rareEarth.tip.coilName=任意加热线圈
+simplification.tooltip.rareEarth.tip.coilWhere=B 位置，决定线圈等级
+simplification.tooltip.rareEarth.tip.controllerWhere=正面墙，自上往下第 
+simplification.tooltip.rareEarth.tip.credits=添加模组：GT Simplification
+simplification.tooltip.rareEarth.tip.dustEnergy=% 能耗（每级结构玻璃）
+simplification.tooltip.rareEarth.tip.dustHeader=§6粉尘模式§7（默认）：
+simplification.tooltip.rareEarth.tip.dustParallel=每级加热线圈 2 倍并行
+simplification.tooltip.rareEarth.tip.dustTime=% 时长（每级能源仓）
+simplification.tooltip.rareEarth.tip.glassName=任意等级结构玻璃
+simplification.tooltip.rareEarth.tip.glassWhere=C 位置，决定玻璃等级
+simplification.tooltip.rareEarth.tip.levelSuffix= 层中部
+simplification.tooltip.rareEarth.tip.line1=把稀土产线的大部分收进一台机器，分矿石模式与粉尘模式
+simplification.tooltip.rareEarth.tip.line2=看起来少了很多机器——这一切是怎么在这里完成的？
+simplification.tooltip.rareEarth.tip.lossless=UHV 结构玻璃解锁无损超频
+simplification.tooltip.rareEarth.tip.oreEnergy=% 能耗（每级能源仓，基于配方原能耗）
+simplification.tooltip.rareEarth.tip.oreHeader=§6矿石模式§7：
+simplification.tooltip.rareEarth.tip.oreTime=% 时长（每级线圈，基于配方原时长）
 simplification.recipe.rare_earth_dust=稀土综合处理：矿粉模式
 simplification.recipe.rare_earth_ore=稀土综合处理：矿石模式
-
-
-# 稀土综合处理的机器模式
 simplification.rare_earth.mode.dust=矿粉模式
 simplification.rare_earth.mode.ore=矿石模式
 
-# 饰品：初生白枝（腰带）
-item.simplification.nascentWhiteBranch.name=初生白枝
-simplification.tooltip.nascentWhiteBranch.desc.1=从世界的中心，取来的一段新枝。
-simplification.tooltip.nascentWhiteBranch.desc.2=曾有一株巨木，贯彻了世界的各处；这节枝条是它的一部分。虽然被折下，与树的联系也从来没有断开。因此，只要那棵象征着世界中心的白色巨木没有死去，它就永远不会枯败。
-simplification.tooltip.nascentWhiteBranch.desc.3=「树」是生的象征。在何处的故事中曾有一个人，在弥留之际将自己的意念托生在白树的枝条上。如此，生命与希望就不会失落，枝条会在有阳光雨露的地方生长、抽芽，最终开花结实。
-simplification.tooltip.nascentWhiteBranch.desc.4=「树」同时也是智慧的象征。在何处的传说中，树上倒悬的贤人获得了书写符文操使言灵的知性，沿着树根建造的王国最终窥见了魔天的秘密。
-simplification.tooltip.nascentWhiteBranch.desc.5=一切知识、记忆与体验在大树的根茎中奔流。就如溪流汇入大河、河流汇入海洋，又化为雨水落在大地上。就如生命一般。
-simplification.tooltip.nascentWhiteBranch.effect.1=世界树的枝丫：当佩戴者穿戴时，会从「树」中汲取知识，解锁所有研究点
-simplification.tooltip.nascentWhiteBranch.effect.2=最纯净的枝丫：当佩戴者穿戴时，佩戴者临时扭曲固定为30，其他扭曲不会增加且永远为0
-simplification.tooltip.nascentWhiteBranch.effect.3=梦中轮回的锚：赋予佩戴者不死的效果，无论受到何种伤害均不会死亡
-simplification.tooltip.nascentWhiteBranch.effect.4=神诞生的馈赠：赋予佩戴者护甲值固定为40，生命值固定为100，饱食度固定为40
-simplification.tooltip.nascentWhiteBranch.effect.5=白草净华之息：赋予佩戴者持续的增益Buff并持续消除佩戴者的所有DeBuff
-simplification.tooltip.nascentWhiteBranch.effect.6=花神之舞的回响：赋予佩戴者死亡不掉落的效果
-simplification.tooltip.nascentWhiteBranch.effect.7=比量现行之翼：赋予佩戴者创造飞行的效果
-
-# 超维度催化剂制造机
-gt.blockmachines.multimachine.transcendentcatalystmaker.name=超维度催化剂制造机
-simplification.recipe.transcendent_catalyst=超维度催化剂制造机
+# ============================================================================
+# 超维度催化剂制造机 / Transcendent Catalyst Maker
+# ============================================================================
 simplification.tooltip.transcendentCatalystMaker.1=通过超导线圈加热物品使其液化为等离子体，同时将其搅拌成催化剂
 simplification.tooltip.transcendentCatalystMaker.2=配方电压等级不受能源仓限制：本机器不使用能源仓
 simplification.tooltip.transcendentCatalystMaker.3=机器运行时会随机消耗以下冷却介质
@@ -52,21 +54,25 @@ simplification.tooltip.transcendentCatalystMaker.14=输入仓（冷却介质）�
 simplification.tooltip.transcendentCatalystMaker.15=维护仓：任意维度注入机械方块
 simplification.tooltip.transcendentCatalystMaker.16=输出仓 / 输出总线 / 输入总线：任意超维度机械方块
 simplification.tooltip.transcendentCatalystMaker.17=并行数量在能源面板（GUI 右侧按钮）中手动输入：范围 1 到 33554432，默认 1，随存档保存
+simplification.tooltip.transcendentCatalystMaker.tip.anyCasing=任意超维度机械方块
+simplification.tooltip.transcendentCatalystMaker.tip.anyInjection=任意维度注入机械方块
+simplification.tooltip.transcendentCatalystMaker.tip.bridgeName=维度桥
+simplification.tooltip.transcendentCatalystMaker.tip.bridgeWhere=C 位置，用于冷却液
+simplification.tooltip.transcendentCatalystMaker.tip.casing=超维度机械方块
+simplification.tooltip.transcendentCatalystMaker.tip.coilName=超导线圈方块
+simplification.tooltip.transcendentCatalystMaker.tip.coilWhere=F 位置
+simplification.tooltip.transcendentCatalystMaker.tip.controllerWhere=正面墙，自上往下第 
+simplification.tooltip.transcendentCatalystMaker.tip.coolants=冷却液：任意维度桥
+simplification.tooltip.transcendentCatalystMaker.tip.credits=添加模组：GT Simplification
+simplification.tooltip.transcendentCatalystMaker.tip.injectionCasing=维度注入机械方块
+simplification.tooltip.transcendentCatalystMaker.tip.levelSuffix= 层中部
+simplification.tooltip.transcendentCatalystMaker.tip.recipeFluids=配方流体：任意维度注入机械方块
+simplification.recipe.transcendent_catalyst=超维度催化剂制造机
 
-# 超维度催化剂流体（键名取自启动日志里 Werkstoff 实测的 language key）
-
-# 物品：初步研究的超维度催化剂制造机（装配线配方的研究物品）
-item.simplification.preliminaryCatalystMaker.name=初步研究的超维度催化剂制造机
-
-# 分子聚合物制造机
+# ============================================================================
+# 分子聚合物制造机 / Molecular Polymer Fabricator
+# ============================================================================
 gt.blockmachines.multimachine.molecularpolymerfabricator.name=分子聚合物制造机
-simplification.recipe.molecular_polymer_single=分子聚合物制造机：单步制造
-simplification.recipe.molecular_polymer_parallel=分子聚合物制造机：平行时空制造
-simplification.molecular_polymer.mode.single=单步制造
-simplification.molecular_polymer.mode.parallel=平行时空制造
-simplification.molecular_polymer.button.wireless_energy=能源来源：无线电网
-simplification.molecular_polymer.button.wireless_energy.on=开启 - 每次运行消耗直接从无线电网扣除
-simplification.molecular_polymer.button.wireless_energy.off=关闭 - 能源来自能源仓
 simplification.tooltip.molecularPolymerFabricator.1=该机器有两种模式：单步制造、平行时空制造
 simplification.tooltip.molecularPolymerFabricator.2=所有模式均支持无损超频！所以模式最大并行均为 2147483647
 simplification.tooltip.molecularPolymerFabricator.3=单步制造：
@@ -80,10 +86,27 @@ simplification.tooltip.molecularPolymerFabricator.10=该机器可从无线电网
 simplification.tooltip.molecularPolymerFabricator.11=所有舱室（能源仓、维护仓、输入仓、输出仓、输入总线、输出总线）都放在化学惰性机械方块上
 simplification.tooltip.molecularPolymerFabricator.12=输入总线位置同时接受样板输入总成与 ME 输入总线，输出总线位置接受 ME 输出总线
 simplification.tooltip.molecularPolymerFabricator.13=添加模组：GT Simplification  贡献者：Tangent95、QionSi
+simplification.tooltip.molecularPolymerFabricator.tip.anyCasing=任意化学惰性机械方块
+simplification.tooltip.molecularPolymerFabricator.tip.anyCasingOptional=任意化学惰性机械方块（开启无线开关时可选）
+simplification.tooltip.molecularPolymerFabricator.tip.casing=化学惰性机械方块
+simplification.tooltip.molecularPolymerFabricator.tip.frameName=钨钢 / 中子素框架
+simplification.tooltip.molecularPolymerFabricator.tip.frameWhere=C 位置（t1）或 F 位置（t2）
+simplification.tooltip.molecularPolymerFabricator.tip.parallels=并行数在电源面板里输入，范围 
+simplification.tooltip.molecularPolymerFabricator.tip.steelName=洁净不锈钢机械方块
+simplification.tooltip.molecularPolymerFabricator.tip.steelWhere=A 位置
+simplification.tooltip.molecularPolymerFabricator.tip.tier2=t2 结构解锁并行时间线模式；t1 只运行单步模式
+simplification.recipe.molecular_polymer_parallel=分子聚合物制造机：平行时空制造
+simplification.recipe.molecular_polymer_single=分子聚合物制造机：单步制造
+simplification.molecular_polymer.button.wireless_energy=能源来源：无线电网
+simplification.molecular_polymer.button.wireless_energy.off=关闭 - 能源来自能源仓
+simplification.molecular_polymer.button.wireless_energy.on=开启 - 每次运行消耗直接从无线电网扣除
+simplification.molecular_polymer.mode.parallel=平行时空制造
+simplification.molecular_polymer.mode.single=单步制造
 
-# 现代产业园
+# ============================================================================
+# 现代产业园 / Modern Industrial Park
+# ============================================================================
 gt.blockmachines.multimachine.modernindustrialpark.name=现代产业园
-simplification.recipe.modern_industrial_park=现代产业园
 simplification.tooltip.modernIndustrialPark.1=通过现代工业的统合将产线机器进行排列与综合运用
 simplification.tooltip.modernIndustrialPark.2=极具现代“工厂”的处理形式，你能够在这里一站式处理原料
 simplification.tooltip.modernIndustrialPark.3=但是从构成来看貌似缺少了许多机器
@@ -91,13 +114,18 @@ simplification.tooltip.modernIndustrialPark.4=初始并行为 256，该机器支
 simplification.tooltip.modernIndustrialPark.5=每级线圈提供 5% 的配方时间减免，每级玻璃提供 2 倍并行加成
 simplification.tooltip.modernIndustrialPark.6=添加模组：GT Simplification
 simplification.tooltip.modernIndustrialPark.7=支持多A能源仓与激光仓！
+simplification.tooltip.modernIndustrialPark.tip.anyCasing=任意化学惰性机械方块
+simplification.tooltip.modernIndustrialPark.tip.casing=化学惰性机械方块
+simplification.tooltip.modernIndustrialPark.tip.coilName=任意加热线圈
+simplification.tooltip.modernIndustrialPark.tip.coilWhere=T 位置，决定时长加成
+simplification.tooltip.modernIndustrialPark.tip.glassName=任意硼硅玻璃
+simplification.tooltip.modernIndustrialPark.tip.glassWhere=A 位置，决定并行加成
+simplification.tooltip.modernIndustrialPark.tip.timePerCoil=% 配方时间（每级加热线圈）
 
-# 简易净水机
+# ============================================================================
+# 简易净水机 / Simple Water Purifier
+# ============================================================================
 gt.blockmachines.multimachine.simplewaterpurifier.name=简易净水机
-simplification.recipe.simple_water_purifier=简易净水机
-simplification.simple_water.button.wireless=能源来源：无线电网
-simplification.simple_water.button.wireless.on=开启 - 每次运行消耗直接从无线电网扣除
-simplification.simple_water.button.wireless.off=关闭 - 能源来自能源仓
 simplification.tooltip.simpleWaterPurifier.1=简易净水机抛弃了复杂的净化水流程，能够以非常简单的步骤产出净化水
 simplification.tooltip.simpleWaterPurifier.2=代价呢？量子叠加态的能耗与“薛定谔的猫”的原料投入
 simplification.tooltip.simpleWaterPurifier.3=t1 结构可生产 1、2 级净化水
@@ -111,13 +139,17 @@ simplification.tooltip.simpleWaterPurifier.10=安装电网升级仓后可从无�
 simplification.tooltip.simpleWaterPurifier.11=该机器不支持超频，所有配方固定为 120s
 simplification.tooltip.simpleWaterPurifier.12=结构等级由控制器槽位内的净水厂升级芯片决定：无芯片为 t1，T2/T3/T4 芯片分别只支持对应等级
 simplification.tooltip.simpleWaterPurifier.13=所有舱室都放在强化无菌净水厂机械方块（Reinforced Sterile Water Plant Casing）上
-item.simplification.waterPurifierReport.name=净水厂研究报告
-item.simplification.waterPurifierChipT2.name=T2净水厂升级芯片
-item.simplification.waterPurifierChipT3.name=T3净水厂升级芯片
-item.simplification.waterPurifierChipT4.name=T4净水厂升级芯片
+simplification.tooltip.simpleWaterPurifier.14=在未安装“电网升级仓”时，机器变功率运行，分为两次分别是配方的25%和75%时变化，变化程度为未变功率前的±20%
+simplification.tooltip.simpleWaterPurifier.15=若当前机器能源仓可获取最大功率与当前变功率后的15s内误差超5%则执行惩罚：当前产出降低95%
+simplification.recipe.simple_water_purifier=简易净水机
+simplification.simple_water.button.wireless=能源来源：无线电网
+simplification.simple_water.button.wireless.off=关闭 - 能源来自能源仓
+simplification.simple_water.button.wireless.on=开启 - 每次运行消耗直接从无线电网扣除
 
+# ============================================================================
+# 阿如的倒影 / Reflection of Aru
+# ============================================================================
 gt.blockmachines.multimachine.arureflection.name=阿如的倒影
-simplification.tooltip.aruReflection.structureNote=光学发送接口、维护仓、能源仓均可放置在任意切制砂岩上
 simplification.tooltip.aruReflection.1=赤王陵深处的阿如，原是赤王借天空岛技术为「黄金梦乡」打造的虚拟乐园，未及启用便被禁忌知识渗入，乐园先成陵墓，沉默数千年；
 simplification.tooltip.aruReflection.2=「世界树」遭侵蚀、旧有记录体系濒临崩溃之际，「智慧之主」发现阿如与世界树技术同源，遂将其改写并替代「世界树」，接入地脉并以永恒绿洲供能，使这座未竟乐园转而承载世界的数据与记忆；
 simplification.tooltip.aruReflection.3=它底层仍残留着赤王时代未删尽的乐园线程，却已从「彼岸的许诺」变成了「此岸的中心」。
@@ -125,76 +157,17 @@ simplification.tooltip.aruReflection.4=消耗电力直接产生算力，每100EU
 simplification.tooltip.aruReflection.5=添加模组：GT Simplification  贡献者：绿柱石Berylite、QionSi
 simplification.tooltip.aruReflection.6=能源仓电压等级不限制配方电压
 simplification.tooltip.aruReflection.7=支持多A能源仓与激光仓！
-tile.simplification.aruStone.name=阿如石
-tile.simplification.aruStone.polished_deepslate.name=磨制深板岩
-tile.simplification.aruStone.deepslate_tiles.name=深板岩瓦
-tile.simplification.aruStone.blackstone.name=黑石
-tile.simplification.aruStone.smooth_sandstone.name=平滑砂岩
-tile.simplification.aruStone.smooth_red_sandstone.name=平滑红砂岩
-tile.simplification.aruStone.smooth_stone.name=平滑石头
-tile.simplification.aruStone.polished_andesite.name=磨制安山岩
-tile.simplification.aruStone.polished_granite.name=磨制花岗岩
-tile.simplification.aruStone.polished_diorite.name=磨制闪长岩
-tile.simplification.aruStone.chiseled_red_sandstone.name=錾制红砂岩
-tile.simplification.aruStone.smooth_quartz.name=平滑石英
-tile.simplification.aruStone.brown_concrete.name=棕色混凝土
-tile.simplification.aruStone.gilded_blackstone.name=镶金黑石
-tile.simplification.aruStairs.polished_deepslate.name=磨制深板岩楼梯
-tile.simplification.aruSlab.single.polished_deepslate.name=磨制深板岩台阶
-tile.simplification.aruSlab.double.polished_deepslate.name=磨制深板岩台阶
-tile.simplification.aruWall.polished_deepslate.name=磨制深板岩墙
-tile.simplification.aruStairs.deepslate_tiles.name=深板岩瓦楼梯
-tile.simplification.aruSlab.single.deepslate_tiles.name=深板岩瓦台阶
-tile.simplification.aruSlab.double.deepslate_tiles.name=深板岩瓦台阶
-tile.simplification.aruWall.deepslate_tiles.name=深板岩瓦墙
-tile.simplification.aruStairs.blackstone.name=黑石楼梯
-tile.simplification.aruSlab.single.blackstone.name=黑石台阶
-tile.simplification.aruSlab.double.blackstone.name=黑石台阶
-tile.simplification.aruWall.blackstone.name=黑石墙
-tile.simplification.aruStairs.smooth_sandstone.name=平滑砂岩楼梯
-tile.simplification.aruSlab.single.smooth_sandstone.name=平滑砂岩台阶
-tile.simplification.aruSlab.double.smooth_sandstone.name=平滑砂岩台阶
-tile.simplification.aruWall.smooth_sandstone.name=平滑砂岩墙
-tile.simplification.aruStairs.smooth_red_sandstone.name=平滑红砂岩楼梯
-tile.simplification.aruSlab.single.smooth_red_sandstone.name=平滑红砂岩台阶
-tile.simplification.aruSlab.double.smooth_red_sandstone.name=平滑红砂岩台阶
-tile.simplification.aruWall.smooth_red_sandstone.name=平滑红砂岩墙
-tile.simplification.aruStairs.smooth_stone.name=平滑石头楼梯
-tile.simplification.aruSlab.single.smooth_stone.name=平滑石头台阶
-tile.simplification.aruSlab.double.smooth_stone.name=平滑石头台阶
-tile.simplification.aruWall.smooth_stone.name=平滑石头墙
-tile.simplification.aruStairs.polished_andesite.name=磨制安山岩楼梯
-tile.simplification.aruSlab.single.polished_andesite.name=磨制安山岩台阶
-tile.simplification.aruSlab.double.polished_andesite.name=磨制安山岩台阶
-tile.simplification.aruWall.polished_andesite.name=磨制安山岩墙
-tile.simplification.aruStairs.polished_granite.name=磨制花岗岩楼梯
-tile.simplification.aruSlab.single.polished_granite.name=磨制花岗岩台阶
-tile.simplification.aruSlab.double.polished_granite.name=磨制花岗岩台阶
-tile.simplification.aruWall.polished_granite.name=磨制花岗岩墙
-tile.simplification.aruStairs.polished_diorite.name=磨制闪长岩楼梯
-tile.simplification.aruSlab.single.polished_diorite.name=磨制闪长岩台阶
-tile.simplification.aruSlab.double.polished_diorite.name=磨制闪长岩台阶
-tile.simplification.aruWall.polished_diorite.name=磨制闪长岩墙
-tile.simplification.aruStairs.chiseled_red_sandstone.name=錾制红砂岩楼梯
-tile.simplification.aruSlab.single.chiseled_red_sandstone.name=錾制红砂岩台阶
-tile.simplification.aruSlab.double.chiseled_red_sandstone.name=錾制红砂岩台阶
-tile.simplification.aruWall.chiseled_red_sandstone.name=錾制红砂岩墙
-tile.simplification.aruStairs.smooth_quartz.name=平滑石英楼梯
-tile.simplification.aruSlab.single.smooth_quartz.name=平滑石英台阶
-tile.simplification.aruSlab.double.smooth_quartz.name=平滑石英台阶
-tile.simplification.aruWall.smooth_quartz.name=平滑石英墙
-tile.simplification.aruStairs.brown_concrete.name=棕色混凝土楼梯
-tile.simplification.aruSlab.single.brown_concrete.name=棕色混凝土台阶
-tile.simplification.aruSlab.double.brown_concrete.name=棕色混凝土台阶
-tile.simplification.aruWall.brown_concrete.name=棕色混凝土墙
-tile.simplification.aruStairs.gilded_blackstone.name=镶金黑石楼梯
-tile.simplification.aruSlab.single.gilded_blackstone.name=镶金黑石台阶
-tile.simplification.aruSlab.double.gilded_blackstone.name=镶金黑石台阶
-tile.simplification.aruWall.gilded_blackstone.name=镶金黑石墙
+simplification.tooltip.aruReflection.tip.anyCasing=任意切制砂岩
+simplification.tooltip.aruReflection.tip.casing=切制砂岩
+simplification.tooltip.aruReflection.tip.consumes=每产出 1 单位算力消耗 
+simplification.tooltip.aruReflection.tip.controllerWhere=原绿宝石方块所在位置
+simplification.tooltip.aruReflection.tip.perComputation= EU
+simplification.tooltip.aruReflection.structureNote=光学发送接口、维护仓、能源仓均可放置在任意切制砂岩上
 
+# ============================================================================
+# 硅岩燃料研究与试验机 / Naquadah Fuel Research and Test Machine
+# ============================================================================
 gt.blockmachines.multimachine.naquadahfuellab.name=硅岩燃料研究与试验机
-simplification.naqfuel.mode.research=研究模式
-simplification.naqfuel.mode.test=试验模式
 simplification.tooltip.naqFuel.1=机器有两种模式：研究模式和试验模式
 simplification.tooltip.naqFuel.2=研究模式：消耗原料产生对应的「硅岩基流体燃料」
 simplification.tooltip.naqFuel.3=默认并行为256，每升级一级线圈并行增加2倍
@@ -211,15 +184,128 @@ simplification.tooltip.naqFuel.13=硅岩基流体燃料 Mk-VI相关配方需要�
 simplification.tooltip.naqFuel.14=添加模组：GT Simplification
 simplification.tooltip.naqFuel.15=能源仓电压等级不限制配方电压，机器可直接与无线电网进行能量交换
 simplification.tooltip.naqFuel.16=支持多A能源仓与激光仓！
-simplification.naqfuel.button.wireless=能源来源：无线电网
-simplification.naqfuel.button.wireless.on=开启 - 研究模式从无线电网取电 / 试验模式上传发电到无线电网
-simplification.naqfuel.button.wireless.off=关闭 - 研究模式用能源仓 / 试验模式用动力仓输出
-simplification.naqfuel.nei.power=发电功率：
+simplification.tooltip.naqFuel.tip.anyCasing=任意硅岩燃料精炼机械方块
+simplification.tooltip.naqFuel.tip.controllerWhere=正面
 simplification.recipe.naquadah_fuel_research=硅岩燃料研究
 simplification.recipe.naquadah_fuel_test=硅岩燃料试验
+simplification.naqfuel.button.wireless=能源来源：无线电网
+simplification.naqfuel.button.wireless.off=关闭 - 研究模式用能源仓 / 试验模式用动力仓输出
+simplification.naqfuel.button.wireless.on=开启 - 研究模式从无线电网取电 / 试验模式上传发电到无线电网
+simplification.naqfuel.mode.research=研究模式
+simplification.naqfuel.mode.test=试验模式
+simplification.naqfuel.nei.power=发电功率：
+
+# ============================================================================
+# 电网升级仓 / Grid Upgrade Hatch
+# ============================================================================
 gt.blockmachines.hatch.gridupgrade.name=电网升级仓
 simplification.hatch.gridUpgrade.desc.0=允许所在机器使用无线电网
 simplification.hatch.gridUpgrade.desc.1=仅对简易净水机有效；装上后机器不再变功率运行
 simplification.hatch.gridUpgrade.element=电网升级仓
-simplification.tooltip.simpleWaterPurifier.14=在未安装“电网升级仓”时，机器变功率运行，分为两次分别是配方的25%和75%时变化，变化程度为未变功率前的±20%
-simplification.tooltip.simpleWaterPurifier.15=若当前机器能源仓可获取最大功率与当前变功率后的15s内误差超5%则执行惩罚：当前产出降低95%
+
+# ============================================================================
+# 初生白枝 / Nascent White Branch
+# ============================================================================
+item.simplification.nascentWhiteBranch.name=初生白枝
+simplification.tooltip.nascentWhiteBranch.desc.1=从世界的中心，取来的一段新枝。
+simplification.tooltip.nascentWhiteBranch.desc.2=曾有一株巨木，贯彻了世界的各处；这节枝条是它的一部分。虽然被折下，与树的联系也从来没有断开。因此，只要那棵象征着世界中心的白色巨木没有死去，它就永远不会枯败。
+simplification.tooltip.nascentWhiteBranch.desc.3=「树」是生的象征。在何处的故事中曾有一个人，在弥留之际将自己的意念托生在白树的枝条上。如此，生命与希望就不会失落，枝条会在有阳光雨露的地方生长、抽芽，最终开花结实。
+simplification.tooltip.nascentWhiteBranch.desc.4=「树」同时也是智慧的象征。在何处的传说中，树上倒悬的贤人获得了书写符文操使言灵的知性，沿着树根建造的王国最终窥见了魔天的秘密。
+simplification.tooltip.nascentWhiteBranch.desc.5=一切知识、记忆与体验在大树的根茎中奔流。就如溪流汇入大河、河流汇入海洋，又化为雨水落在大地上。就如生命一般。
+simplification.tooltip.nascentWhiteBranch.effect.1=世界树的枝丫：当佩戴者穿戴时，会从「树」中汲取知识，解锁所有研究点
+simplification.tooltip.nascentWhiteBranch.effect.2=最纯净的枝丫：当佩戴者穿戴时，佩戴者临时扭曲固定为30，其他扭曲不会增加且永远为0
+simplification.tooltip.nascentWhiteBranch.effect.3=梦中轮回的锚：赋予佩戴者不死的效果，无论受到何种伤害均不会死亡
+simplification.tooltip.nascentWhiteBranch.effect.4=神诞生的馈赠：赋予佩戴者护甲值固定为40，生命值固定为100，饱食度固定为40
+simplification.tooltip.nascentWhiteBranch.effect.5=白草净华之息：赋予佩戴者持续的增益Buff并持续消除佩戴者的所有DeBuff
+simplification.tooltip.nascentWhiteBranch.effect.6=花神之舞的回响：赋予佩戴者死亡不掉落的效果
+simplification.tooltip.nascentWhiteBranch.effect.7=比量现行之翼：赋予佩戴者创造飞行的效果
+
+# ============================================================================
+# 通用条目（方块、物品、材质、创造标签等）/ Shared entries
+# ============================================================================
+gt.blockmachines.multimachine.transcendentcatalystmaker.name=超维度催化剂制造机
+simplification.tooltip.petrochemicalComplex.tip.aboveBottom=最底层以上的钢塔
+simplification.tooltip.petrochemicalComplex.tip.anyBronze=任意镀青铜砖
+simplification.tooltip.petrochemicalComplex.tip.anyVoltage=接受任意电压的配方，不受能源仓等级限制
+simplification.tooltip.petrochemicalComplex.tip.bottomLevel=钢塔最底层
+simplification.tooltip.petrochemicalComplex.tip.bronzeCasing=镀青铜砖
+simplification.tooltip.petrochemicalComplex.tip.credits=添加模组：GT Simplification
+simplification.tooltip.petrochemicalComplex.tip.line1=一步将石油加工成多种化工产品
+simplification.tooltip.petrochemicalComplex.tip.line2=把蒸馏、裂化、重整和分离合为一台机器
+simplification.tooltip.petrochemicalComplex.tip.line3=你只需要提供原料
+simplification.tooltip.petrochemicalComplex.tip.line4=它是怎么在这么小的机器里做到这一切的？
+simplification.tooltip.petrochemicalComplex.tip.steelCasing=坚固钢机械方块
+simplification.recipe.modern_industrial_park=现代产业园
+simplification.recipe.petrochemical_complex=石油化工综合体
+item.simplification.preliminaryCatalystMaker.name=初步研究的超维度催化剂制造机
+item.simplification.waterPurifierChipT2.name=T2净水厂升级芯片
+item.simplification.waterPurifierChipT3.name=T3净水厂升级芯片
+item.simplification.waterPurifierChipT4.name=T4净水厂升级芯片
+item.simplification.waterPurifierReport.name=净水厂研究报告
+tile.simplification.aruSlab.double.blackstone.name=黑石台阶
+tile.simplification.aruSlab.double.brown_concrete.name=棕色混凝土台阶
+tile.simplification.aruSlab.double.chiseled_red_sandstone.name=錾制红砂岩台阶
+tile.simplification.aruSlab.double.deepslate_tiles.name=深板岩瓦台阶
+tile.simplification.aruSlab.double.gilded_blackstone.name=镶金黑石台阶
+tile.simplification.aruSlab.double.polished_andesite.name=磨制安山岩台阶
+tile.simplification.aruSlab.double.polished_deepslate.name=磨制深板岩台阶
+tile.simplification.aruSlab.double.polished_diorite.name=磨制闪长岩台阶
+tile.simplification.aruSlab.double.polished_granite.name=磨制花岗岩台阶
+tile.simplification.aruSlab.double.smooth_quartz.name=平滑石英台阶
+tile.simplification.aruSlab.double.smooth_red_sandstone.name=平滑红砂岩台阶
+tile.simplification.aruSlab.double.smooth_sandstone.name=平滑砂岩台阶
+tile.simplification.aruSlab.double.smooth_stone.name=平滑石头台阶
+tile.simplification.aruSlab.single.blackstone.name=黑石台阶
+tile.simplification.aruSlab.single.brown_concrete.name=棕色混凝土台阶
+tile.simplification.aruSlab.single.chiseled_red_sandstone.name=錾制红砂岩台阶
+tile.simplification.aruSlab.single.deepslate_tiles.name=深板岩瓦台阶
+tile.simplification.aruSlab.single.gilded_blackstone.name=镶金黑石台阶
+tile.simplification.aruSlab.single.polished_andesite.name=磨制安山岩台阶
+tile.simplification.aruSlab.single.polished_deepslate.name=磨制深板岩台阶
+tile.simplification.aruSlab.single.polished_diorite.name=磨制闪长岩台阶
+tile.simplification.aruSlab.single.polished_granite.name=磨制花岗岩台阶
+tile.simplification.aruSlab.single.smooth_quartz.name=平滑石英台阶
+tile.simplification.aruSlab.single.smooth_red_sandstone.name=平滑红砂岩台阶
+tile.simplification.aruSlab.single.smooth_sandstone.name=平滑砂岩台阶
+tile.simplification.aruSlab.single.smooth_stone.name=平滑石头台阶
+tile.simplification.aruStairs.blackstone.name=黑石楼梯
+tile.simplification.aruStairs.brown_concrete.name=棕色混凝土楼梯
+tile.simplification.aruStairs.chiseled_red_sandstone.name=錾制红砂岩楼梯
+tile.simplification.aruStairs.deepslate_tiles.name=深板岩瓦楼梯
+tile.simplification.aruStairs.gilded_blackstone.name=镶金黑石楼梯
+tile.simplification.aruStairs.polished_andesite.name=磨制安山岩楼梯
+tile.simplification.aruStairs.polished_deepslate.name=磨制深板岩楼梯
+tile.simplification.aruStairs.polished_diorite.name=磨制闪长岩楼梯
+tile.simplification.aruStairs.polished_granite.name=磨制花岗岩楼梯
+tile.simplification.aruStairs.smooth_quartz.name=平滑石英楼梯
+tile.simplification.aruStairs.smooth_red_sandstone.name=平滑红砂岩楼梯
+tile.simplification.aruStairs.smooth_sandstone.name=平滑砂岩楼梯
+tile.simplification.aruStairs.smooth_stone.name=平滑石头楼梯
+tile.simplification.aruStone.blackstone.name=黑石
+tile.simplification.aruStone.brown_concrete.name=棕色混凝土
+tile.simplification.aruStone.chiseled_red_sandstone.name=錾制红砂岩
+tile.simplification.aruStone.deepslate_tiles.name=深板岩瓦
+tile.simplification.aruStone.gilded_blackstone.name=镶金黑石
+tile.simplification.aruStone.name=阿如石
+tile.simplification.aruStone.polished_andesite.name=磨制安山岩
+tile.simplification.aruStone.polished_deepslate.name=磨制深板岩
+tile.simplification.aruStone.polished_diorite.name=磨制闪长岩
+tile.simplification.aruStone.polished_granite.name=磨制花岗岩
+tile.simplification.aruStone.smooth_quartz.name=平滑石英
+tile.simplification.aruStone.smooth_red_sandstone.name=平滑红砂岩
+tile.simplification.aruStone.smooth_sandstone.name=平滑砂岩
+tile.simplification.aruStone.smooth_stone.name=平滑石头
+tile.simplification.aruWall.blackstone.name=黑石墙
+tile.simplification.aruWall.brown_concrete.name=棕色混凝土墙
+tile.simplification.aruWall.chiseled_red_sandstone.name=錾制红砂岩墙
+tile.simplification.aruWall.deepslate_tiles.name=深板岩瓦墙
+tile.simplification.aruWall.gilded_blackstone.name=镶金黑石墙
+tile.simplification.aruWall.polished_andesite.name=磨制安山岩墙
+
+tile.simplification.aruWall.polished_deepslate.name=磨制深板岩墙
+tile.simplification.aruWall.polished_diorite.name=磨制闪长岩墙
+tile.simplification.aruWall.polished_granite.name=磨制花岗岩墙
+tile.simplification.aruWall.smooth_quartz.name=平滑石英墙
+tile.simplification.aruWall.smooth_red_sandstone.name=平滑红砂岩墙
+tile.simplification.aruWall.smooth_sandstone.name=平滑砂岩墙
+tile.simplification.aruWall.smooth_stone.name=平滑石头墙

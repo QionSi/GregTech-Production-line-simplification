@@ -42,7 +42,6 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.qionsi.simplification.MyMod;
 import com.qionsi.simplification.recipe.ModRecipeMaps;
 import com.qionsi.simplification.recipe.TranscendentCatalystRecipes;
-import com.qionsi.simplification.recipe.TranscendentCatalystRecipes.Coolant;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
@@ -444,6 +443,13 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
      */
     @Override
     public int getMaxParallelRecipes() {
+        // The ceiling stays at MAX_PARALLEL so the power panel's text box can be edited: it is built as
+        // numbersInt(1, getMaxParallelRecipes()). Clamping this by the coolant on hand (tried earlier) froze the box at
+        // 1 whenever the hatches happened to be empty, and the player could not type a larger number at all.
+        //
+        // The coolant is instead accounted for at run time: validateRecipe() below lowers maxParallel to what the
+        // coolant can pay for, so the coolant and the parallels it buys stay in agreement without touching this
+        // ceiling.
         return MAX_PARALLEL;
     }
 
@@ -487,6 +493,17 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
                 // the parallel count can take that to 33,554,432 times as much.
                 parallelCost = BigInteger.valueOf(recipe.mEUt)
                     .multiply(BigInteger.valueOf(recipe.mDuration));
+
+                // Clamp the parallel count to what the coolant on hand can pay for. The coolant a run burns scales with
+                // the parallel count, so a player who typed a large number used to get NO_RECIPE - which the GUI shows
+                // as "no recipe detected" and sends them looking for a missing recipe instead of a missing coolant.
+                // Lowering maxParallel keeps the coolant and the parallels it buys in agreement.
+                TranscendentCatalystRecipes.Coolant coolant = coolantOnHand();
+                if (coolant != null && coolant.amount > 0) {
+                    long affordable = countCoolant(coolant.fluid) / coolant.amount;
+                    if (affordable < maxParallel) maxParallel = (int) Math.max(1, affordable);
+                }
+
                 BigInteger wantedEU = parallelCost.multiply(BigInteger.valueOf(Math.max(1, maxParallel)));
                 BigInteger availableEU = getUserEU(wirelessOwner());
                 if (availableEU.compareTo(wantedEU) < 0) {
@@ -541,16 +558,48 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
      */
     @Override
     public CheckRecipeResult checkProcessing() {
-        Coolant coolant = TranscendentCatalystRecipes.pickCoolant();
+        TranscendentCatalystRecipes.Coolant coolant = coolantOnHand();
         if (coolant == null) return super.checkProcessing();
 
         // The coolant a run burns grows with the parallel count, and that count can go up to MAX_PARALLEL, so the
         // product is worked out as a long: 100,000 x 33,554,432 = 3.36e12 does not fit in an int, and an overflowed
         // requirement would come out negative and pass every "is there enough?" test.
-        long wantedAmount = (long) coolant.amount * Math.max(1, getTrueParallel());
-        if (!hasCoolant(coolant.fluid, wantedAmount)) return CheckRecipeResultRegistry.NO_RECIPE;
+        // Measured against what the coolant can actually pay for, not against the number in the power panel: the
+        // parallel count may already have been lowered by validateRecipe().
+        long affordableParallels = Math.max(1, countCoolant(coolant.fluid) / Math.max(1, coolant.amount));
+        long wantedAmount = (long) coolant.amount * Math.min(Math.max(1, getTrueParallel()), affordableParallels);
+        if (!hasCoolant(coolant.fluid, wantedAmount)) {
+            // Diagnostic on purpose: NO_RECIPE is the only thing the GUI gets to show, so without this line "no recipe
+            // detected" gives no way to tell a coolant shortage from anything else. Printed at most once per coolant.
+            if (noRecipeReports.add("coolant:" + coolant.name)) {
+                MyMod.LOG.debug(
+                    "Transcendent Catalyst Maker: coolant check failed for {} - hatches hold {} mB, the run wants {} mB "
+                        + "(parallels {}). The run is refused with NO_RECIPE, which the GUI shows as \"no recipe\".",
+                    coolant.name,
+                    countCoolant(coolant.fluid),
+                    wantedAmount,
+                    getTrueParallel());
+                MyMod.LOG.debug(
+                    "Transcendent Catalyst Maker: looking for {} ({}), the input hatches actually hold {}",
+                    coolant.fluid.getLocalizedName(),
+                    coolant.fluid.getUnlocalizedName(),
+                    describeInputHatches());
+            }
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
 
         CheckRecipeResult result = super.checkProcessing();
+        if (!result.wasSuccessful()) {
+            // Says explicitly that the coolant was fine and the generic recipe lookup is what failed, which separates
+            // "missing ingredient / matching failure" from "coolant shortage" in the log.
+            if (noRecipeReports.add("lookup")) {
+                MyMod.LOG.debug(
+                    "Transcendent Catalyst Maker: the coolant was fine but the recipe lookup failed with {}. Check the "
+                        + "circuit number, the item/fluid inputs, and that a matching recipe exists.",
+                    result);
+            }
+            return result;
+        }
         if (result.wasSuccessful()) {
             // A single FluidStack cannot hold more millibuckets than an int, so a requirement larger than that is
             // drained up to the int limit. hasCoolant() above has already established that at least this much is
@@ -562,14 +611,103 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
         return result;
     }
 
-    /** True when the input hatches together hold at least this much of the fluid. */
-    private boolean hasCoolant(FluidStack fluid, long wantedAmount) {
-        long found = 0;
-        for (MTEHatchInput hatch : mInputHatches) {
-            FluidStack inHatch = hatch.getFluid();
-            if (inHatch != null && GTUtility.areFluidsEqual(inHatch, fluid)) found += inHatch.amount;
+    /**
+     * The coolant a run will actually burn: the first one the input hatches hold.
+     * <p>
+     * This used to be {@code TranscendentCatalystRecipes.pickCoolant()}, which picks one at random out of the four. Two
+     * things went wrong with that. A player who stocked only one coolant still lost the roll three times out of four,
+     * so the machine reported no recipe. And because {@code pickCoolant()} was called separately from
+     * {@code validateRecipe}, {@code checkProcessing} and {@code onRecipeStart}, the three could disagree and the run
+     * was
+     * validated against one fluid and charged for another.
+     * <p>
+     * Falling back to the random pick only when the hatches hold none of them keeps the "which coolant is missing"
+     * message pointing at a real fluid.
+     */
+    private TranscendentCatalystRecipes.Coolant coolantOnHand() {
+        TranscendentCatalystRecipes.Coolant best = null;
+        long bestAmount = 0;
+        for (TranscendentCatalystRecipes.Coolant candidate : TranscendentCatalystRecipes.coolants()) {
+            long amount = countCoolant(candidate.fluid);
+            if (amount > bestAmount) {
+                best = candidate;
+                bestAmount = amount;
+            }
         }
-        return found >= wantedAmount;
+        return best != null ? best : TranscendentCatalystRecipes.pickCoolant();
+    }
+
+    /** Reasons already reported, so the once-a-tick diagnostics do not flood the log. */
+    private static final java.util.Set<String> noRecipeReports = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * What the input hatches hold, for the "no recipe" diagnostic.
+     * <p>
+     * Without this the log could only say "the hatches hold 0 mB", which does not distinguish "the player put the wrong
+     * fluid in" from "the player put it in the wrong hatch". Listing the actual contents answers that in one line.
+     */
+    private String describeInputHatches() {
+        if (mInputHatches.isEmpty()) return "no input hatches at all";
+        StringBuilder text = new StringBuilder();
+        for (MTEHatchInput hatch : mInputHatches) {
+            java.util.List<FluidStack> contents = fluidsIn(hatch);
+            if (text.length() > 0) text.append("; ");
+            if (contents.isEmpty()) {
+                text.append("empty");
+            } else {
+                for (int i = 0; i < contents.size(); i++) {
+                    FluidStack stack = contents.get(i);
+                    if (i > 0) text.append(" + ");
+                    text.append(
+                        stack.getLocalizedName() + " (" + stack.getUnlocalizedName() + ") " + stack.amount + " mB");
+                }
+            }
+        }
+        return text.toString();
+    }
+
+    /**
+     * Every fluid stack the given hatch holds, read through {@code IFluidHandler}.
+     * <p>
+     * {@code getFluid()} was used here and returned null for hatches that were visibly full - it only reports one slot
+     * and does not go through the {@code IFluidHandler} view that a multi tank hatch exposes. Walking the tanks of
+     * {@code getFluidInTank} is the interface GregTech's own code drains through, so it sees what the GUI sees.
+     */
+    private static java.util.List<FluidStack> fluidsIn(MTEHatchInput hatch) {
+        java.util.List<FluidStack> found = new java.util.ArrayList<>(1);
+        // 1.7.10 has no getFluidInTank(); IFluidHandler is queried through getTankInfo.
+        try {
+            net.minecraftforge.fluids.FluidTankInfo[] tanks = hatch
+                .getTankInfo(net.minecraftforge.common.util.ForgeDirection.UNKNOWN);
+            if (tanks != null) {
+                for (net.minecraftforge.fluids.FluidTankInfo tank : tanks) {
+                    if (tank != null && tank.fluid != null) found.add(tank.fluid);
+                }
+            }
+        } catch (Throwable ignored) {
+            // fall through to getFluid()
+        }
+        if (found.isEmpty()) {
+            FluidStack legacy = hatch.getFluid();
+            if (legacy != null) found.add(legacy);
+        }
+        return found;
+    }
+
+    /** How much of the coolant the input hatches hold between them. */
+    private long countCoolant(FluidStack fluid) {
+        long found = 0;
+        if (fluid == null) return 0;
+        for (MTEHatchInput hatch : mInputHatches) {
+            for (FluidStack inHatch : fluidsIn(hatch)) {
+                if (GTUtility.areFluidsEqual(inHatch, fluid)) found += inHatch.amount;
+            }
+        }
+        return found;
+    }
+
+    private boolean hasCoolant(FluidStack fluid, long wantedAmount) {
+        return countCoolant(fluid) >= wantedAmount;
     }
 
     @Override
@@ -656,6 +794,11 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
         return false;
     }
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.transcendentCatalystMaker.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
@@ -675,23 +818,23 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
                 + ".");
         // beginStructureBlock takes width, height and depth in that order, all three read off the blueprint so that an
         // edit to the structure keeps the tooltip correct.
-        tt.addInfo("\u6dfb\u52a0\u6a21\u7ec4\uff1aSimplification");
+        tt.addInfo(lang("credits"));
         tt.beginStructureBlock(
             StructureBlueprintFile.width(shape),
             StructureBlueprintFile.height(shape),
             StructureBlueprintFile.depth(shape),
             true)
-            .addController("Front wall, middle of the " + (VERTICAL_OFF_SET + 1) + "th level from the top")
-            .addCasing(MIN_TRANSCENDENT_CASINGS + "+", "Dimensionally Transcendent Casing", false)
-            .addCasing(MIN_INJECTION_CASINGS + "+", "Dimensional Injection Casing", false)
-            .addMaintenanceHatch("1", "Any Dimensional Injection Casing", 1)
-            .addInputHatch("1+", "Recipe fluids: any Dimensional Injection Casing", 1)
-            .addInputHatch("1+", "Coolants: any Dimensional Bridge", 3)
-            .addOutputHatch("1+", "Any Dimensionally Transcendent Casing", 2)
-            .addInputBus("1+", "Any Dimensionally Transcendent Casing", 2)
-            .addOutputBus("1+", "Any Dimensionally Transcendent Casing", 2)
-            .addOtherStructurePart("Dimensional Bridge", "The C positions, reserved for the coolants")
-            .addOtherStructurePart("Superconducting Coil Block", "The F positions")
+            .addController(lang("controllerWhere") + (VERTICAL_OFF_SET + 1) + lang("levelSuffix"))
+            .addCasing(MIN_TRANSCENDENT_CASINGS + "+", lang("casing"), false)
+            .addCasing(MIN_INJECTION_CASINGS + "+", lang("injectionCasing"), false)
+            .addMaintenanceHatch("1", lang("anyInjection"), 1)
+            .addInputHatch("1+", lang("recipeFluids"), 1)
+            .addInputHatch("1+", lang("coolants"), 3)
+            .addOutputHatch("1+", lang("anyCasing"), 2)
+            .addInputBus("1+", lang("anyCasing"), 2)
+            .addOutputBus("1+", lang("anyCasing"), 2)
+            .addOtherStructurePart(lang("bridgeName"), lang("bridgeWhere"))
+            .addOtherStructurePart(lang("coilName"), lang("coilWhere"))
             .toolTipFinisher();
         return tt;
     }

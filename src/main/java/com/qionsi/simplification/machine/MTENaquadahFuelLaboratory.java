@@ -651,6 +651,11 @@ public class MTENaquadahFuelLaboratory extends MTEExtendedPowerMultiBlockBase<MT
 
     private static final int TOOLTIP_LINES = 30;
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.naqFuel.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
@@ -668,14 +673,14 @@ public class MTENaquadahFuelLaboratory extends MTEExtendedPowerMultiBlockBase<MT
                 StructureBlueprintFile.height(shape),
                 StructureBlueprintFile.depth(shape),
                 false)
-            .addController("Front face")
+            .addController(lang("controllerWhere"))
             .addCasing(MIN_REFINERY_CASINGS + "+", "硅岩燃料精炼机械方块", false)
-            .addEnergyHatch("1+", "Any Naquadah Fuel Refinery Casing", 1)
-            .addMaintenanceHatch("1", "Any Naquadah Fuel Refinery Casing", 1)
-            .addInputHatch("1+", "Any Naquadah Fuel Refinery Casing", 1)
-            .addOutputHatch("1+", "Any Naquadah Fuel Refinery Casing", 1)
-            .addInputBus("1+", "Any Naquadah Fuel Refinery Casing", 1)
-            .addDynamoHatch("1+", "Any Naquadah Fuel Refinery Casing", 1)
+            .addEnergyHatch("1+", lang("anyCasing"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addDynamoHatch("1+", lang("anyCasing"), 1)
             .toolTipFinisher();
         return tt;
     }

@@ -55,7 +55,8 @@ public class MolecularPolymerFabricatorGui extends MTEMultiBlockBaseGui<MTEMolec
      * same way GregTech's own power switches do.
      */
     private ToggleButton createWirelessEnergyButton(PanelSyncManager syncManager) {
-        return createDisableableToggleButton(
+        return GuiCompat.createDisableableToggleButton(
+            this,
             syncManager,
             syncManager.findSyncHandler(WIRELESS_ENERGY_SYNC, BooleanSyncValue.class),
             () -> true,

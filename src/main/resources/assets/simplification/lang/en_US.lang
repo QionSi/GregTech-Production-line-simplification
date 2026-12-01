@@ -1,42 +1,42 @@
-# Language file for the Simplification mod.
-# Key format notes:
-#   - Machine names use "gt.blockmachines.<internal name>.name"
-#   - Recipe pool / NEI page titles use the recipe map's unlocalized name directly
+# Simplification language file - grouped by machine for easier maintenance
 
-# Machines
+# ============================================================================
+# 石油化工综合体 / Petrochemical Complex
+# ============================================================================
 gt.blockmachines.multimachine.petrochemicalcomplex.name=Petrochemical Complex
-gt.blockmachines.multimachine.rareearthcomplex.name=Rare Earth Processing Complex
 
-# Recipe pools
-simplification.recipe.petrochemical_complex=Petrochemical Complex
+# ============================================================================
+# 稀土综合处理 / Rare Earth Processing Complex
+# ============================================================================
+gt.blockmachines.multimachine.rareearthcomplex.name=Rare Earth Processing Complex
+simplification.tooltip.rareEarth.tip.anyCasing=Any Chemically Inert Machine Casing
+simplification.tooltip.rareEarth.tip.anyVoltage=Recipe voltage is not limited by the energy hatch tier
+simplification.tooltip.rareEarth.tip.casing=Chemically Inert Machine Casing
+simplification.tooltip.rareEarth.tip.coilName=Any heating coil
+simplification.tooltip.rareEarth.tip.coilWhere=The B positions, sets the coil tier
+simplification.tooltip.rareEarth.tip.controllerWhere=Front wall, middle of the 
+simplification.tooltip.rareEarth.tip.credits=Mod: GT Simplification
+simplification.tooltip.rareEarth.tip.dustEnergy=% energy per structure glass tier
+simplification.tooltip.rareEarth.tip.dustHeader=§6Dust mode§7, the default:
+simplification.tooltip.rareEarth.tip.dustParallel=x2 parallels per heating coil tier
+simplification.tooltip.rareEarth.tip.dustTime=% duration per energy hatch tier
+simplification.tooltip.rareEarth.tip.glassName=Any tiered structure glass
+simplification.tooltip.rareEarth.tip.glassWhere=The C positions, sets the glass tier
+simplification.tooltip.rareEarth.tip.levelSuffix=th level from the top
+simplification.tooltip.rareEarth.tip.line1=Gathers most of the rare earth line into one machine, in an ore mode and a dust mode
+simplification.tooltip.rareEarth.tip.line2=It looks like a lot of the machinery is missing - how is all of it done in here?
+simplification.tooltip.rareEarth.tip.lossless=UHV structure glass unlocks lossless overclocking
+simplification.tooltip.rareEarth.tip.oreEnergy=% energy per energy hatch tier over the recipe's
+simplification.tooltip.rareEarth.tip.oreHeader=§6Ore mode§7:
+simplification.tooltip.rareEarth.tip.oreTime=% duration per coil tier over the recipe's
 simplification.recipe.rare_earth_dust=Rare Earth: Dust Mode
 simplification.recipe.rare_earth_ore=Rare Earth: Ore Mode
-
-
-# Rare Earth Processing Complex machine modes
 simplification.rare_earth.mode.dust=Dust Mode
 simplification.rare_earth.mode.ore=Ore Mode
 
-# Bauble: Nascent White Branch (belt). The tooltip is kept in Chinese on purpose: the wording comes from the design
-# document and there is no reviewed English translation of it.
-item.simplification.nascentWhiteBranch.name=初生白枝 / Nascent White Branch
-simplification.tooltip.nascentWhiteBranch.desc.1=从世界的中心，取来的一段新枝。
-simplification.tooltip.nascentWhiteBranch.desc.2=曾有一株巨木，贯彻了世界的各处；这节枝条是它的一部分。虽然被折下，与树的联系也从来没有断开。因此，只要那棵象征着世界中心的白色巨木没有死去，它就永远不会枯败。
-simplification.tooltip.nascentWhiteBranch.desc.3=「树」是生的象征。在何处的故事中曾有一个人，在弥留之际将自己的意念托生在白树的枝条上。如此，生命与希望就不会失落，枝条会在有阳光雨露的地方生长、抽芽，最终开花结实。
-simplification.tooltip.nascentWhiteBranch.desc.4=「树」同时也是智慧的象征。在何处的传说中，树上倒悬的贤人获得了书写符文操使言灵的知性，沿着树根建造的王国最终窥见了魔天的秘密。
-simplification.tooltip.nascentWhiteBranch.desc.5=一切知识、记忆与体验在大树的根茎中奔流。就如溪流汇入大河、河流汇入海洋，又化为雨水落在大地上。就如生命一般。
-simplification.tooltip.nascentWhiteBranch.effect.1=世界树的枝丫：当佩戴者穿戴时，会从「树」中汲取知识，解锁所有研究点
-simplification.tooltip.nascentWhiteBranch.effect.2=最纯净的枝丫：当佩戴者穿戴时，佩戴者临时扭曲固定为30，其他扭曲不会增加且永远为0
-simplification.tooltip.nascentWhiteBranch.effect.3=梦中轮回的锚：赋予佩戴者不死的效果，无论受到何种伤害均不会死亡
-simplification.tooltip.nascentWhiteBranch.effect.4=神诞生的馈赠：赋予佩戴者护甲值固定为40，生命值固定为100，饱食度固定为40
-simplification.tooltip.nascentWhiteBranch.effect.5=白草净华之息：赋予佩戴者持续的增益Buff并持续消除佩戴者的所有DeBuff
-simplification.tooltip.nascentWhiteBranch.effect.6=花神之舞的回响：赋予佩戴者死亡不掉落的效果
-simplification.tooltip.nascentWhiteBranch.effect.7=比量现行之翼：赋予佩戴者创造飞行的效果
-
-# Transcendent Catalyst Maker
-gt.blockmachines.multimachine.transcendentcatalystmaker.name=Transcendent Catalyst Maker
-simplification.recipe.transcendent_catalyst=Transcendent Catalyst Maker
-# The machine description below is kept in Chinese on purpose: the wording comes from the design document.
+# ============================================================================
+# 超维度催化剂制造机 / Transcendent Catalyst Maker
+# ============================================================================
 simplification.tooltip.transcendentCatalystMaker.1=通过超导线圈加热物品使其液化为等离子体，同时将其搅拌成催化剂
 simplification.tooltip.transcendentCatalystMaker.2=配方电压等级不受能源仓限制：本机器不使用能源仓
 simplification.tooltip.transcendentCatalystMaker.3=机器运行时会随机消耗以下冷却介质
@@ -54,19 +54,25 @@ simplification.tooltip.transcendentCatalystMaker.14=输入仓（冷却介质）�
 simplification.tooltip.transcendentCatalystMaker.15=维护仓：任意维度注入机械方块
 simplification.tooltip.transcendentCatalystMaker.16=输出仓 / 输出总线 / 输入总线：任意超维度机械方块
 simplification.tooltip.transcendentCatalystMaker.17=并行数量在能源面板（GUI 右侧按钮）中手动输入：范围 1 到 33554432，默认 1，随存档保存
+simplification.tooltip.transcendentCatalystMaker.tip.anyCasing=Any Dimensionally Transcendent Casing
+simplification.tooltip.transcendentCatalystMaker.tip.anyInjection=Any Dimensional Injection Casing
+simplification.tooltip.transcendentCatalystMaker.tip.bridgeName=Dimensional Bridge
+simplification.tooltip.transcendentCatalystMaker.tip.bridgeWhere=The C positions, reserved for the coolants
+simplification.tooltip.transcendentCatalystMaker.tip.casing=Dimensionally Transcendent Casing
+simplification.tooltip.transcendentCatalystMaker.tip.coilName=Superconducting Coil Block
+simplification.tooltip.transcendentCatalystMaker.tip.coilWhere=The F positions
+simplification.tooltip.transcendentCatalystMaker.tip.controllerWhere=Front wall, middle of the 
+simplification.tooltip.transcendentCatalystMaker.tip.coolants=Coolants: any Dimensional Bridge
+simplification.tooltip.transcendentCatalystMaker.tip.credits=Mod: GT Simplification
+simplification.tooltip.transcendentCatalystMaker.tip.injectionCasing=Dimensional Injection Casing
+simplification.tooltip.transcendentCatalystMaker.tip.levelSuffix=th level from the top
+simplification.tooltip.transcendentCatalystMaker.tip.recipeFluids=Recipe fluids: any Dimensional Injection Casing
+simplification.recipe.transcendent_catalyst=Transcendent Catalyst Maker
 
-# Item: Preliminary Study: Transcendent Catalyst Maker (the research item of the assembly line recipe)
-item.simplification.preliminaryCatalystMaker.name=Preliminary Study: Transcendent Catalyst Maker
-
-# Molecular Polymer Fabricator
+# ============================================================================
+# 分子聚合物制造机 / Molecular Polymer Fabricator
+# ============================================================================
 gt.blockmachines.multimachine.molecularpolymerfabricator.name=Molecular Polymer Fabricator
-simplification.recipe.molecular_polymer_single=Molecular Polymer Fabricator: Single Step
-simplification.recipe.molecular_polymer_parallel=Molecular Polymer Fabricator: Parallel Timeline
-simplification.molecular_polymer.mode.single=Single Step
-simplification.molecular_polymer.mode.parallel=Parallel Timeline
-simplification.molecular_polymer.button.wireless_energy=Power source: wireless network
-simplification.molecular_polymer.button.wireless_energy.on=On - every run is paid for out of your wireless network
-simplification.molecular_polymer.button.wireless_energy.off=Off - power comes from the energy hatches
 simplification.tooltip.molecularPolymerFabricator.1=This machine has two modes: single step and parallel timeline
 simplification.tooltip.molecularPolymerFabricator.2=Both modes overclock without loss, and both reach 2147483647 parallels
 simplification.tooltip.molecularPolymerFabricator.3=Single step:
@@ -80,10 +86,27 @@ simplification.tooltip.molecularPolymerFabricator.10=Can take its power straight
 simplification.tooltip.molecularPolymerFabricator.11=Every hatch - energy, maintenance, input hatch, output hatch, input bus, output bus - goes on a Chemically Inert Machine Casing
 simplification.tooltip.molecularPolymerFabricator.12=The input bus positions also take the pattern provider and the ME input bus; the output bus positions also take the ME output bus
 simplification.tooltip.molecularPolymerFabricator.13=Mod: GT Simplification  Contributors: Tangent95, QionSi
+simplification.tooltip.molecularPolymerFabricator.tip.anyCasing=Any Chemically Inert Machine Casing
+simplification.tooltip.molecularPolymerFabricator.tip.anyCasingOptional=Any Chemically Inert Machine Casing (optional when the wireless switch is on)
+simplification.tooltip.molecularPolymerFabricator.tip.casing=Chemically Inert Machine Casing
+simplification.tooltip.molecularPolymerFabricator.tip.frameName=Tungstensteel / Neutronium Frame Box
+simplification.tooltip.molecularPolymerFabricator.tip.frameWhere=The C positions (t1) or F positions (t2)
+simplification.tooltip.molecularPolymerFabricator.tip.parallels=Parallels are typed into the power panel: 
+simplification.tooltip.molecularPolymerFabricator.tip.steelName=Clean Stainless Steel Machine Casing
+simplification.tooltip.molecularPolymerFabricator.tip.steelWhere=The A positions
+simplification.tooltip.molecularPolymerFabricator.tip.tier2=Tier 2 structure unlocks the parallel timeline mode; tier 1 runs single step only
+simplification.recipe.molecular_polymer_parallel=Molecular Polymer Fabricator: Parallel Timeline
+simplification.recipe.molecular_polymer_single=Molecular Polymer Fabricator: Single Step
+simplification.molecular_polymer.button.wireless_energy=Power source: wireless network
+simplification.molecular_polymer.button.wireless_energy.off=Off - power comes from the energy hatches
+simplification.molecular_polymer.button.wireless_energy.on=On - every run is paid for out of your wireless network
+simplification.molecular_polymer.mode.parallel=Parallel Timeline
+simplification.molecular_polymer.mode.single=Single Step
 
-# Modern Industrial Park
+# ============================================================================
+# 现代产业园 / Modern Industrial Park
+# ============================================================================
 gt.blockmachines.multimachine.modernindustrialpark.name=Modern Industrial Park
-simplification.recipe.modern_industrial_park=Modern Industrial Park
 simplification.tooltip.modernIndustrialPark.1=Modern industry's integration: production line machines arranged and run together
 simplification.tooltip.modernIndustrialPark.2=A thoroughly modern "factory" layout - raw materials are handled in one place
 simplification.tooltip.modernIndustrialPark.3=Judging by what it is made of, rather a lot of machines seem to be missing
@@ -91,13 +114,18 @@ simplification.tooltip.modernIndustrialPark.4=Starts at 256 parallels, and overc
 simplification.tooltip.modernIndustrialPark.5=Every heating coil tier saves 5% of the recipe time, every glass tier doubles the parallels
 simplification.tooltip.modernIndustrialPark.6=Mod: GT Simplification
 simplification.tooltip.modernIndustrialPark.7=Supports multi-amp energy hatches and laser hatches
+simplification.tooltip.modernIndustrialPark.tip.anyCasing=Any Chemically Inert Machine Casing
+simplification.tooltip.modernIndustrialPark.tip.casing=Chemically Inert Machine Casing
+simplification.tooltip.modernIndustrialPark.tip.coilName=Any heating coil
+simplification.tooltip.modernIndustrialPark.tip.coilWhere=The T positions, sets the duration bonus
+simplification.tooltip.modernIndustrialPark.tip.glassName=Any borosilicate glass
+simplification.tooltip.modernIndustrialPark.tip.glassWhere=The A positions, sets the parallel bonus
+simplification.tooltip.modernIndustrialPark.tip.timePerCoil=% recipe time saved per heating coil tier
 
-# Simple Water Purifier
+# ============================================================================
+# 简易净水机 / Simple Water Purifier
+# ============================================================================
 gt.blockmachines.multimachine.simplewaterpurifier.name=Simple Water Purifier
-simplification.recipe.simple_water_purifier=Simple Water Purifier
-simplification.simple_water.button.wireless=Power source: wireless network
-simplification.simple_water.button.wireless.on=On - every run is paid for out of your wireless network
-simplification.simple_water.button.wireless.off=Off - power comes from the energy hatches
 simplification.tooltip.simpleWaterPurifier.1=The Simple Water Purifier throws the complicated purification line away and makes purified water in one very simple step
 simplification.tooltip.simpleWaterPurifier.2=The price? A quantum-superposition power draw and "Schrodinger's cat" style reagent consumption
 simplification.tooltip.simpleWaterPurifier.3=The t1 structure makes purified water of grades 1 and 2
@@ -111,10 +139,16 @@ simplification.tooltip.simpleWaterPurifier.10=Installing a Grid Upgrade Hatch le
 simplification.tooltip.simpleWaterPurifier.11=This machine does not overclock; every recipe is fixed at 120 seconds
 simplification.tooltip.simpleWaterPurifier.12=The structure tier is chosen by the purifier chip in the controller slot: none for t1, then the T2/T3/T4 chips for their own tier only
 simplification.tooltip.simpleWaterPurifier.13=Every hatch goes on a Reinforced Sterile Water Plant Casing
-item.simplification.waterPurifierReport.name=Purification Plant Research Report
-item.simplification.waterPurifierChipT2.name=T2 Purification Plant Upgrade Chip
-item.simplification.waterPurifierChipT3.name=T3 Purification Plant Upgrade Chip
-item.simplification.waterPurifierChipT4.name=T4 Purification Plant Upgrade Chip
+simplification.tooltip.simpleWaterPurifier.14=Without a Grid Upgrade Hatch the machine varies its draw twice per recipe, at 25% and 75%, by a random +-20% of the original figure
+simplification.tooltip.simpleWaterPurifier.15=If the energy hatches cannot deliver the varied draw within 5% for 15 seconds the run is punished: its output drops by 95%
+simplification.recipe.simple_water_purifier=Simple Water Purifier
+simplification.simple_water.button.wireless=Power source: wireless network
+simplification.simple_water.button.wireless.off=Off - power comes from the energy hatches
+simplification.simple_water.button.wireless.on=On - every run is paid for out of your wireless network
+
+# ============================================================================
+# 阿如的倒影 / Reflection of Aru
+# ============================================================================
 gt.blockmachines.multimachine.arureflection.name=Reflection of Aru
 simplification.tooltip.aruReflection.1=Deep in the Red King's tomb lies Aru, the virtual paradise he built with sky-island technology for the Golden Dreamland. It never opened; forbidden knowledge seeped in, the paradise became a tomb, and it stood silent for thousands of years.
 simplification.tooltip.aruReflection.2=When the World Tree was corrupted and the old record system neared collapse, the Lord of Wisdom found Aru shared that technology, rewrote it, and set it in the Tree's place - wired to the ley lines and powered by the Eternal Oasis, so this unfinished paradise now carries the world's data and memory.
@@ -123,75 +157,16 @@ simplification.tooltip.aruReflection.4=Burns EU directly to produce computation,
 simplification.tooltip.aruReflection.5=Mod: GT Simplification  Contributors: Berylite, QionSi
 simplification.tooltip.aruReflection.6=The energy hatch tier never limits the recipe voltage
 simplification.tooltip.aruReflection.7=Supports multi-amp energy hatches and laser hatches
-tile.simplification.aruStone.name=Aru Stone
-tile.simplification.aruStone.polished_deepslate.name=Polished Deepslate
-tile.simplification.aruStone.deepslate_tiles.name=Deepslate Tiles
-tile.simplification.aruStone.blackstone.name=Blackstone
-tile.simplification.aruStone.smooth_sandstone.name=Smooth Sandstone
-tile.simplification.aruStone.smooth_red_sandstone.name=Smooth Red Sandstone
-tile.simplification.aruStone.smooth_stone.name=Smooth Stone
-tile.simplification.aruStone.polished_andesite.name=Polished Andesite
-tile.simplification.aruStone.polished_granite.name=Polished Granite
-tile.simplification.aruStone.polished_diorite.name=Polished Diorite
-tile.simplification.aruStone.chiseled_red_sandstone.name=Chiseled Red Sandstone
-tile.simplification.aruStone.smooth_quartz.name=Smooth Quartz
-tile.simplification.aruStone.brown_concrete.name=Brown Concrete
-tile.simplification.aruStone.gilded_blackstone.name=Gilded Blackstone
-tile.simplification.aruStairs.polished_deepslate.name=Polished DeepslateStairs
-tile.simplification.aruSlab.single.polished_deepslate.name=Polished DeepslateSlab
-tile.simplification.aruSlab.double.polished_deepslate.name=Polished DeepslateSlab
-tile.simplification.aruWall.polished_deepslate.name=Polished DeepslateWall
-tile.simplification.aruStairs.deepslate_tiles.name=Deepslate TilesStairs
-tile.simplification.aruSlab.single.deepslate_tiles.name=Deepslate TilesSlab
-tile.simplification.aruSlab.double.deepslate_tiles.name=Deepslate TilesSlab
-tile.simplification.aruWall.deepslate_tiles.name=Deepslate TilesWall
-tile.simplification.aruStairs.blackstone.name=BlackstoneStairs
-tile.simplification.aruSlab.single.blackstone.name=BlackstoneSlab
-tile.simplification.aruSlab.double.blackstone.name=BlackstoneSlab
-tile.simplification.aruWall.blackstone.name=BlackstoneWall
-tile.simplification.aruStairs.smooth_sandstone.name=Smooth SandstoneStairs
-tile.simplification.aruSlab.single.smooth_sandstone.name=Smooth SandstoneSlab
-tile.simplification.aruSlab.double.smooth_sandstone.name=Smooth SandstoneSlab
-tile.simplification.aruWall.smooth_sandstone.name=Smooth SandstoneWall
-tile.simplification.aruStairs.smooth_red_sandstone.name=Smooth Red SandstoneStairs
-tile.simplification.aruSlab.single.smooth_red_sandstone.name=Smooth Red SandstoneSlab
-tile.simplification.aruSlab.double.smooth_red_sandstone.name=Smooth Red SandstoneSlab
-tile.simplification.aruWall.smooth_red_sandstone.name=Smooth Red SandstoneWall
-tile.simplification.aruStairs.smooth_stone.name=Smooth StoneStairs
-tile.simplification.aruSlab.single.smooth_stone.name=Smooth StoneSlab
-tile.simplification.aruSlab.double.smooth_stone.name=Smooth StoneSlab
-tile.simplification.aruWall.smooth_stone.name=Smooth StoneWall
-tile.simplification.aruStairs.polished_andesite.name=Polished AndesiteStairs
-tile.simplification.aruSlab.single.polished_andesite.name=Polished AndesiteSlab
-tile.simplification.aruSlab.double.polished_andesite.name=Polished AndesiteSlab
-tile.simplification.aruWall.polished_andesite.name=Polished AndesiteWall
-tile.simplification.aruStairs.polished_granite.name=Polished GraniteStairs
-tile.simplification.aruSlab.single.polished_granite.name=Polished GraniteSlab
-tile.simplification.aruSlab.double.polished_granite.name=Polished GraniteSlab
-tile.simplification.aruWall.polished_granite.name=Polished GraniteWall
-tile.simplification.aruStairs.polished_diorite.name=Polished DioriteStairs
-tile.simplification.aruSlab.single.polished_diorite.name=Polished DioriteSlab
-tile.simplification.aruSlab.double.polished_diorite.name=Polished DioriteSlab
-tile.simplification.aruWall.polished_diorite.name=Polished DioriteWall
-tile.simplification.aruStairs.chiseled_red_sandstone.name=Chiseled Red SandstoneStairs
-tile.simplification.aruSlab.single.chiseled_red_sandstone.name=Chiseled Red SandstoneSlab
-tile.simplification.aruSlab.double.chiseled_red_sandstone.name=Chiseled Red SandstoneSlab
-tile.simplification.aruWall.chiseled_red_sandstone.name=Chiseled Red SandstoneWall
-tile.simplification.aruStairs.smooth_quartz.name=Smooth QuartzStairs
-tile.simplification.aruSlab.single.smooth_quartz.name=Smooth QuartzSlab
-tile.simplification.aruSlab.double.smooth_quartz.name=Smooth QuartzSlab
-tile.simplification.aruWall.smooth_quartz.name=Smooth QuartzWall
-tile.simplification.aruStairs.brown_concrete.name=Brown ConcreteStairs
-tile.simplification.aruSlab.single.brown_concrete.name=Brown ConcreteSlab
-tile.simplification.aruSlab.double.brown_concrete.name=Brown ConcreteSlab
-tile.simplification.aruWall.brown_concrete.name=Brown ConcreteWall
-tile.simplification.aruStairs.gilded_blackstone.name=Gilded BlackstoneStairs
-tile.simplification.aruSlab.single.gilded_blackstone.name=Gilded BlackstoneSlab
-tile.simplification.aruSlab.double.gilded_blackstone.name=Gilded BlackstoneSlab
-tile.simplification.aruWall.gilded_blackstone.name=Gilded BlackstoneWall
+simplification.tooltip.aruReflection.tip.anyCasing=Any Cut Sandstone
+simplification.tooltip.aruReflection.tip.casing=Cut Sandstone
+simplification.tooltip.aruReflection.tip.consumes=Consumes 
+simplification.tooltip.aruReflection.tip.controllerWhere=Where the emerald block was
+simplification.tooltip.aruReflection.tip.perComputation= EU per unit of computation produced
+
+# ============================================================================
+# 硅岩燃料研究与试验机 / Naquadah Fuel Research and Test Machine
+# ============================================================================
 gt.blockmachines.multimachine.naquadahfuellab.name=Naquadah Fuel Research and Test Machine
-simplification.naqfuel.mode.research=Research
-simplification.naqfuel.mode.test=Test
 simplification.tooltip.naqFuel.1=Two modes: research and test
 simplification.tooltip.naqFuel.2=Research: consumes feedstock to produce 硅岩基流体燃料
 simplification.tooltip.naqFuel.3=Default parallelism 256, doubled per level of the heating coil
@@ -208,15 +183,127 @@ simplification.tooltip.naqFuel.13=Mk-VI recipes need Ultimate Field Restriction 
 simplification.tooltip.naqFuel.14=Mod: GT Simplification
 simplification.tooltip.naqFuel.15=The energy hatch tier never limits the recipe voltage; the machine trades power with the wireless network directly
 simplification.tooltip.naqFuel.16=Supports multi-amp energy hatches and laser hatches
-simplification.naqfuel.button.wireless=Power source: wireless network
-simplification.naqfuel.button.wireless.on=On - research draws from the network / test uploads to it
-simplification.naqfuel.button.wireless.off=Off - research uses energy hatches / test uses dynamo hatches
-simplification.naqfuel.nei.power=Power output: 
+simplification.tooltip.naqFuel.tip.anyCasing=Any Naquadah Fuel Refinery Casing
+simplification.tooltip.naqFuel.tip.controllerWhere=Front face
 simplification.recipe.naquadah_fuel_research=Naquadah Fuel Research
 simplification.recipe.naquadah_fuel_test=Naquadah Fuel Test
+simplification.naqfuel.button.wireless=Power source: wireless network
+simplification.naqfuel.button.wireless.off=Off - research uses energy hatches / test uses dynamo hatches
+simplification.naqfuel.button.wireless.on=On - research draws from the network / test uploads to it
+simplification.naqfuel.mode.research=Research
+simplification.naqfuel.mode.test=Test
+simplification.naqfuel.nei.power=Power output: 
+
+# ============================================================================
+# 电网升级仓 / Grid Upgrade Hatch
+# ============================================================================
 gt.blockmachines.hatch.gridupgrade.name=Grid Upgrade Hatch
 simplification.hatch.gridUpgrade.desc.0=Lets the machine it is attached to use the wireless network
 simplification.hatch.gridUpgrade.desc.1=Only the Simple Water Purifier reads it; with it installed the machine stops varying its draw
 simplification.hatch.gridUpgrade.element=Grid Upgrade Hatch
-simplification.tooltip.simpleWaterPurifier.14=Without a Grid Upgrade Hatch the machine varies its draw twice per recipe, at 25% and 75%, by a random +-20% of the original figure
-simplification.tooltip.simpleWaterPurifier.15=If the energy hatches cannot deliver the varied draw within 5% for 15 seconds the run is punished: its output drops by 95%
+
+# ============================================================================
+# 初生白枝 / Nascent White Branch
+# ============================================================================
+item.simplification.nascentWhiteBranch.name=初生白枝 / Nascent White Branch
+simplification.tooltip.nascentWhiteBranch.desc.1=从世界的中心，取来的一段新枝。
+simplification.tooltip.nascentWhiteBranch.desc.2=曾有一株巨木，贯彻了世界的各处；这节枝条是它的一部分。虽然被折下，与树的联系也从来没有断开。因此，只要那棵象征着世界中心的白色巨木没有死去，它就永远不会枯败。
+simplification.tooltip.nascentWhiteBranch.desc.3=「树」是生的象征。在何处的故事中曾有一个人，在弥留之际将自己的意念托生在白树的枝条上。如此，生命与希望就不会失落，枝条会在有阳光雨露的地方生长、抽芽，最终开花结实。
+simplification.tooltip.nascentWhiteBranch.desc.4=「树」同时也是智慧的象征。在何处的传说中，树上倒悬的贤人获得了书写符文操使言灵的知性，沿着树根建造的王国最终窥见了魔天的秘密。
+simplification.tooltip.nascentWhiteBranch.desc.5=一切知识、记忆与体验在大树的根茎中奔流。就如溪流汇入大河、河流汇入海洋，又化为雨水落在大地上。就如生命一般。
+simplification.tooltip.nascentWhiteBranch.effect.1=世界树的枝丫：当佩戴者穿戴时，会从「树」中汲取知识，解锁所有研究点
+simplification.tooltip.nascentWhiteBranch.effect.2=最纯净的枝丫：当佩戴者穿戴时，佩戴者临时扭曲固定为30，其他扭曲不会增加且永远为0
+simplification.tooltip.nascentWhiteBranch.effect.3=梦中轮回的锚：赋予佩戴者不死的效果，无论受到何种伤害均不会死亡
+simplification.tooltip.nascentWhiteBranch.effect.4=神诞生的馈赠：赋予佩戴者护甲值固定为40，生命值固定为100，饱食度固定为40
+simplification.tooltip.nascentWhiteBranch.effect.5=白草净华之息：赋予佩戴者持续的增益Buff并持续消除佩戴者的所有DeBuff
+simplification.tooltip.nascentWhiteBranch.effect.6=花神之舞的回响：赋予佩戴者死亡不掉落的效果
+simplification.tooltip.nascentWhiteBranch.effect.7=比量现行之翼：赋予佩戴者创造飞行的效果
+
+# ============================================================================
+# 通用条目（方块、物品、材质、创造标签等）/ Shared entries
+# ============================================================================
+gt.blockmachines.multimachine.transcendentcatalystmaker.name=Transcendent Catalyst Maker
+simplification.tooltip.petrochemicalComplex.tip.aboveBottom=Steel above the bottom level
+simplification.tooltip.petrochemicalComplex.tip.anyBronze=Any Bronze Plated Bricks
+simplification.tooltip.petrochemicalComplex.tip.anyVoltage=Accepts recipes of any voltage, whatever tier the energy hatches are
+simplification.tooltip.petrochemicalComplex.tip.bottomLevel=Bottom level of the steel tower
+simplification.tooltip.petrochemicalComplex.tip.bronzeCasing=Bronze Plated Bricks
+simplification.tooltip.petrochemicalComplex.tip.credits=Mod: GT Simplification
+simplification.tooltip.petrochemicalComplex.tip.line1=Processes Oil into various chemical products in a single step
+simplification.tooltip.petrochemicalComplex.tip.line2=Combines distillation, cracking, reforming and separation into one machine
+simplification.tooltip.petrochemicalComplex.tip.line3=All you have to do is supply the raw materials
+simplification.tooltip.petrochemicalComplex.tip.line4=How does it manage to do all that inside such a small machine?
+simplification.tooltip.petrochemicalComplex.tip.steelCasing=Solid Steel Machine Casing
+simplification.recipe.modern_industrial_park=Modern Industrial Park
+simplification.recipe.petrochemical_complex=Petrochemical Complex
+item.simplification.preliminaryCatalystMaker.name=Preliminary Study: Transcendent Catalyst Maker
+item.simplification.waterPurifierChipT2.name=T2 Purification Plant Upgrade Chip
+item.simplification.waterPurifierChipT3.name=T3 Purification Plant Upgrade Chip
+item.simplification.waterPurifierChipT4.name=T4 Purification Plant Upgrade Chip
+item.simplification.waterPurifierReport.name=Purification Plant Research Report
+tile.simplification.aruSlab.double.blackstone.name=BlackstoneSlab
+tile.simplification.aruSlab.double.brown_concrete.name=Brown ConcreteSlab
+tile.simplification.aruSlab.double.chiseled_red_sandstone.name=Chiseled Red SandstoneSlab
+tile.simplification.aruSlab.double.deepslate_tiles.name=Deepslate TilesSlab
+tile.simplification.aruSlab.double.gilded_blackstone.name=Gilded BlackstoneSlab
+tile.simplification.aruSlab.double.polished_andesite.name=Polished AndesiteSlab
+tile.simplification.aruSlab.double.polished_deepslate.name=Polished DeepslateSlab
+tile.simplification.aruSlab.double.polished_diorite.name=Polished DioriteSlab
+tile.simplification.aruSlab.double.polished_granite.name=Polished GraniteSlab
+tile.simplification.aruSlab.double.smooth_quartz.name=Smooth QuartzSlab
+tile.simplification.aruSlab.double.smooth_red_sandstone.name=Smooth Red SandstoneSlab
+tile.simplification.aruSlab.double.smooth_sandstone.name=Smooth SandstoneSlab
+tile.simplification.aruSlab.double.smooth_stone.name=Smooth StoneSlab
+tile.simplification.aruSlab.single.blackstone.name=BlackstoneSlab
+tile.simplification.aruSlab.single.brown_concrete.name=Brown ConcreteSlab
+tile.simplification.aruSlab.single.chiseled_red_sandstone.name=Chiseled Red SandstoneSlab
+tile.simplification.aruSlab.single.deepslate_tiles.name=Deepslate TilesSlab
+tile.simplification.aruSlab.single.gilded_blackstone.name=Gilded BlackstoneSlab
+tile.simplification.aruSlab.single.polished_andesite.name=Polished AndesiteSlab
+tile.simplification.aruSlab.single.polished_deepslate.name=Polished DeepslateSlab
+tile.simplification.aruSlab.single.polished_diorite.name=Polished DioriteSlab
+tile.simplification.aruSlab.single.polished_granite.name=Polished GraniteSlab
+tile.simplification.aruSlab.single.smooth_quartz.name=Smooth QuartzSlab
+tile.simplification.aruSlab.single.smooth_red_sandstone.name=Smooth Red SandstoneSlab
+tile.simplification.aruSlab.single.smooth_sandstone.name=Smooth SandstoneSlab
+tile.simplification.aruSlab.single.smooth_stone.name=Smooth StoneSlab
+tile.simplification.aruStairs.blackstone.name=BlackstoneStairs
+tile.simplification.aruStairs.brown_concrete.name=Brown ConcreteStairs
+tile.simplification.aruStairs.chiseled_red_sandstone.name=Chiseled Red SandstoneStairs
+tile.simplification.aruStairs.deepslate_tiles.name=Deepslate TilesStairs
+tile.simplification.aruStairs.gilded_blackstone.name=Gilded BlackstoneStairs
+tile.simplification.aruStairs.polished_andesite.name=Polished AndesiteStairs
+tile.simplification.aruStairs.polished_deepslate.name=Polished DeepslateStairs
+tile.simplification.aruStairs.polished_diorite.name=Polished DioriteStairs
+tile.simplification.aruStairs.polished_granite.name=Polished GraniteStairs
+tile.simplification.aruStairs.smooth_quartz.name=Smooth QuartzStairs
+tile.simplification.aruStairs.smooth_red_sandstone.name=Smooth Red SandstoneStairs
+tile.simplification.aruStairs.smooth_sandstone.name=Smooth SandstoneStairs
+tile.simplification.aruStairs.smooth_stone.name=Smooth StoneStairs
+tile.simplification.aruStone.blackstone.name=Blackstone
+tile.simplification.aruStone.brown_concrete.name=Brown Concrete
+tile.simplification.aruStone.chiseled_red_sandstone.name=Chiseled Red Sandstone
+tile.simplification.aruStone.deepslate_tiles.name=Deepslate Tiles
+tile.simplification.aruStone.gilded_blackstone.name=Gilded Blackstone
+tile.simplification.aruStone.name=Aru Stone
+tile.simplification.aruStone.polished_andesite.name=Polished Andesite
+tile.simplification.aruStone.polished_deepslate.name=Polished Deepslate
+tile.simplification.aruStone.polished_diorite.name=Polished Diorite
+tile.simplification.aruStone.polished_granite.name=Polished Granite
+tile.simplification.aruStone.smooth_quartz.name=Smooth Quartz
+tile.simplification.aruStone.smooth_red_sandstone.name=Smooth Red Sandstone
+tile.simplification.aruStone.smooth_sandstone.name=Smooth Sandstone
+tile.simplification.aruStone.smooth_stone.name=Smooth Stone
+tile.simplification.aruWall.blackstone.name=BlackstoneWall
+tile.simplification.aruWall.brown_concrete.name=Brown ConcreteWall
+tile.simplification.aruWall.chiseled_red_sandstone.name=Chiseled Red SandstoneWall
+tile.simplification.aruWall.deepslate_tiles.name=Deepslate TilesWall
+tile.simplification.aruWall.gilded_blackstone.name=Gilded BlackstoneWall
+tile.simplification.aruWall.polished_andesite.name=Polished AndesiteWall
+tile.simplification.aruWall.polished_deepslate.name=Polished DeepslateWall
+tile.simplification.aruWall.polished_diorite.name=Polished DioriteWall
+tile.simplification.aruWall.polished_granite.name=Polished GraniteWall
+tile.simplification.aruWall.smooth_quartz.name=Smooth QuartzWall
+tile.simplification.aruWall.smooth_red_sandstone.name=Smooth Red SandstoneWall
+tile.simplification.aruWall.smooth_sandstone.name=Smooth SandstoneWall
+tile.simplification.aruWall.smooth_stone.name=Smooth StoneWall

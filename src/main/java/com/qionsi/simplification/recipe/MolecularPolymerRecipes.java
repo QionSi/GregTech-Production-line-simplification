@@ -8,7 +8,6 @@ import net.minecraftforge.fluids.FluidStack;
 import com.qionsi.simplification.MetaTileIDs;
 import com.qionsi.simplification.MyMod;
 
-import bartworks.common.loaders.ItemRegistry;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -44,6 +43,9 @@ public final class MolecularPolymerRecipes {
     private static final int KMB = 1_000;
 
     private static boolean registered;
+
+    /** Set once the controller's assembler recipe has been accepted. */
+    private static boolean controllerRegistered;
     private static boolean deferred;
 
     private MolecularPolymerRecipes() {}
@@ -222,6 +224,26 @@ public final class MolecularPolymerRecipes {
      * Both machine stacks are made with {@code copyAmountUnsafe}, because a normal {@code copyAmount} would stop at one
      * stack of 64 - which happens to be what is wanted here, but is not what the call would do.
      */
+    /**
+     * 在加载完全结束后再试一次控制器配方。
+     * <p>
+     * The controller recipe needs Bartworks' {@code ItemRegistry.vat}, which is still null when GT's postload runs.
+     * Called from {@link com.qionsi.simplification.event.LateRecipeEventHandler} on {@code FMLLoadCompleteEvent}, which
+     * fires after every mod's init. Idempotent: once the recipe is in, this does nothing.
+     */
+    public static void retryControllerRecipe() {
+        if (controllerRegistered) return;
+        if (bacterialVat() == null) {
+            MyMod.LOG.error(
+                "The Bacterial Vat is still not resolvable after load complete; the Molecular Polymer Fabricator "
+                    + "controller recipe stays unregistered.");
+            return;
+        }
+        controllerRegistered = true;
+        registerControllerAssembler();
+        MyMod.LOG.info("Registered the Molecular Polymer Fabricator controller recipe after load complete.");
+    }
+
     private static void registerControllerAssembler() {
         var controller = GregTechAPI.METATILEENTITIES[MetaTileIDs.MOLECULAR_POLYMER_FABRICATOR_CONTROLLER];
         if (controller == null) {
@@ -230,7 +252,7 @@ public final class MolecularPolymerRecipes {
             return;
         }
         ItemStack largeChemicalReactor = ItemList.Machine_Multi_LargeChemicalReactor.get(1);
-        ItemStack bacterialVat = ItemRegistry.vat;
+        ItemStack bacterialVat = bacterialVat();
         if (largeChemicalReactor == null || bacterialVat == null) {
             MyMod.LOG.error(
                 "The Large Chemical Reactor ({}) or the Bacterial Vat ({}) was not found, so the Molecular Polymer "
@@ -249,6 +271,50 @@ public final class MolecularPolymerRecipes {
             .duration(300 * SECONDS)
             .eut(8_000)
             .addTo(RecipeMaps.assemblerRecipes);
+    }
+
+    /**
+     * The Bacterial Vat / 细菌培养罐 item.
+     * <p>
+     * {@code bartworks.common.loaders.ItemRegistry.vat} used to point at it, but in GTNH 2.9.0 that field is null by
+     * the
+     * time the postload recipes run - the field still exists, so this compiles either way, and the only symptom is the
+     * controller recipe silently disappearing because the ingredient "was not found".
+     * <p>
+     * The machine is therefore looked up by class among the registered MetaTileEntities, which does not depend on
+     * Bartworks' own static initialisation order.
+     */
+    private static ItemStack bacterialVat() {
+        // Matched by class NAME rather than by `instanceof`. The straight instance check returned null on GTNH 2.9.2
+        // even though `bartworks.common.tileentities.multis.MTEBioVat` is present there, which points at the registered
+        // instance being a subclass or a transformed class rather than the plain type.
+        for (gregtech.api.interfaces.metatileentity.IMetaTileEntity mte : GregTechAPI.METATILEENTITIES) {
+            if (mte == null) continue;
+            String className = mte.getClass()
+                .getName();
+            if (!className.contains("BioVat")) continue;
+            ItemStack stack = mte.getStackForm(1);
+            if (stack != null) {
+                MyMod.LOG.debug("Resolved the Bacterial Vat through {} to {}", className, stack.getDisplayName());
+                return stack;
+            }
+        }
+        // Nothing matched: say what the registry actually holds so the next build can be fixed from the log alone.
+        StringBuilder seen = new StringBuilder();
+        for (gregtech.api.interfaces.metatileentity.IMetaTileEntity mte : GregTechAPI.METATILEENTITIES) {
+            if (mte == null) continue;
+            String className = mte.getClass()
+                .getName();
+            if (!className.toLowerCase()
+                .contains("vat")) continue;
+            if (seen.length() > 0) seen.append(", ");
+            seen.append(className);
+        }
+        MyMod.LOG.error(
+            "No Bacterial Vat was found in GregTechAPI.METATILEENTITIES ({} entries). Classes containing 'vat': {}",
+            GregTechAPI.METATILEENTITIES.length,
+            seen.length() == 0 ? "none" : seen.toString());
+        return null;
     }
 
     /** Convenience wrapper so a recipe can be written as "64 Carbon dust". */

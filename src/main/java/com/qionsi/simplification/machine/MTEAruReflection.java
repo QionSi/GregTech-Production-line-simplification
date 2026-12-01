@@ -332,6 +332,11 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     private static final int TOOLTIP_LINES = 24;
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.aruReflection.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
@@ -341,7 +346,7 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
             if (StatCollector.canTranslate(key)) tt.addInfo(StatCollector.translateToLocal(key));
         }
         tt.addSeparator()
-            .addInfo("Consumes " + EU_PER_COMPUTATION + " EU per unit of computation produced.")
+            .addInfo(lang("consumes") + EU_PER_COMPUTATION + lang("perComputation"))
             .addUnlimitedTierSkips()
             .addSupportMultiAmp()
             .addSeparator()
@@ -350,14 +355,14 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
                 StructureBlueprintFile.height(shape),
                 StructureBlueprintFile.depth(shape),
                 false)
-            .addController("Where the emerald block was")
-            .addCasing(MIN_CUT_SANDSTONE + "+", "Cut Sandstone", false)
-            .addEnergyHatch("1+", "Any Cut Sandstone", 1)
-            .addMaintenanceHatch("1", "Any Cut Sandstone", 1)
-            .addInputHatch("1+", "Any Cut Sandstone", 1)
-            .addOutputHatch("1+", "Any Cut Sandstone", 1)
-            .addInputBus("1+", "Any Cut Sandstone", 1)
-            .addOutputBus("1+", "Any Cut Sandstone", 1)
+            .addController(lang("controllerWhere"))
+            .addCasing(MIN_CUT_SANDSTONE + "+", lang("casing"), false)
+            .addEnergyHatch("1+", lang("anyCasing"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addOutputBus("1+", lang("anyCasing"), 1)
             .toolTipFinisher();
         return tt;
     }

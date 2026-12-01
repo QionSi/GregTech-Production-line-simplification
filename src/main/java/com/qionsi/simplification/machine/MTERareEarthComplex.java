@@ -32,6 +32,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.StructureLibAPI;
@@ -689,47 +690,52 @@ public class MTERareEarthComplex extends MTEExtendedPowerMultiBlockBase<MTERareE
         coilLevel = HeatingCoilLevel.None;
     }
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.rareEarth.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("Rare Earth Processing Complex")
-            .addInfo("Gathers most of the rare earth line into one machine, in an ore mode and a dust mode")
-            .addInfo("It looks like a lot of the machinery is missing - how is all of it done in here??")
-            .addInfo("Recipe voltage is not limited by the energy hatch tier")
+            .addInfo(lang("line1"))
+            .addInfo(lang("line2"))
+            .addInfo(lang("anyVoltage"))
             .addSeparator()
-            .addInfo("\u00a76Dust mode\u00a77, the default:")
+            .addInfo(lang("dustHeader"))
             .addStaticParallelInfo(DUST_BASE_PARALLELS)
-            .addInfo("x2 parallels per heating coil tier")
+            .addInfo(lang("dustParallel"))
             .addPerfectOCInfo()
-            .addInfo("-" + DUST_TIME_PER_HATCH_TIER_PERCENT + "% duration per energy hatch tier")
-            .addInfo("-" + DUST_ENERGY_PER_GLASS_TIER_PERCENT + "% energy per structure glass tier")
+            .addInfo("-" + DUST_TIME_PER_HATCH_TIER_PERCENT + lang("dustTime"))
+            .addInfo("-" + DUST_ENERGY_PER_GLASS_TIER_PERCENT + lang("dustEnergy"))
             .addSeparator()
-            .addInfo("\u00a76Ore mode\u00a77:")
+            .addInfo(lang("oreHeader"))
             .addStaticParallelInfo(ORE_PARALLELS)
-            .addInfo("-" + ORE_TIME_PER_COIL_TIER_PERCENT + "% duration per coil tier over the recipe's")
-            .addInfo("-" + ORE_ENERGY_PER_HATCH_TIER_PERCENT + "% energy per energy hatch tier over the recipe's")
-            .addInfo("UHV structure glass unlocks lossless overclocking")
+            .addInfo("-" + ORE_TIME_PER_COIL_TIER_PERCENT + lang("oreTime"))
+            .addInfo("-" + ORE_ENERGY_PER_HATCH_TIER_PERCENT + lang("oreEnergy"))
+            .addInfo(lang("lossless"))
             .addSupportMultiAmp()
             .addSeparator()
             // beginStructureBlock takes width, height and depth in that order, all three read off the blueprint so an
             // edit to the structure keeps the tooltip correct.
-            .addInfo("\u6dfb\u52a0\u6a21\u7ec4\uff1aSimplification")
+            .addInfo(lang("credits"))
             .beginStructureBlock(
                 StructureBlueprintFile.width(shape),
                 StructureBlueprintFile.height(shape),
                 StructureBlueprintFile.depth(shape),
                 false)
-            .addController("Front wall, middle of the " + (VERTICAL_OFF_SET + 1) + "th level from the top")
-            .addCasing(MIN_INERT_CASINGS + "+", "Chemically Inert Machine Casing", false)
-            .addEnergyHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addMaintenanceHatch("1", "Any Chemically Inert Machine Casing", 1)
-            .addInputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addInputBus("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputBus("1+", "Any Chemically Inert Machine Casing", 1)
+            .addController(lang("controllerWhere") + (VERTICAL_OFF_SET + 1) + lang("levelSuffix"))
+            .addCasing(MIN_INERT_CASINGS + "+", lang("casing"), false)
+            .addEnergyHatch("1+", lang("anyCasing"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addOutputBus("1+", lang("anyCasing"), 1)
             .addMufflerHatch(String.valueOf(MUFFLER_SLOTS), "Every position marked H", 3)
-            .addOtherStructurePart("Any heating coil", "The B positions, sets the coil tier")
-            .addOtherStructurePart("Any tiered structure glass", "The C positions, sets the glass tier")
+            .addOtherStructurePart(lang("coilName"), lang("coilWhere"))
+            .addOtherStructurePart(lang("glassName"), lang("glassWhere"))
             .addSubChannel(GTStructureChannels.HEATING_COIL)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();

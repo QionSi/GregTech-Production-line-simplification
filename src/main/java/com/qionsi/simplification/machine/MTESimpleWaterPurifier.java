@@ -137,6 +137,23 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
         StructureBlueprintFile.read(BLUEPRINTS[3]), };
 
     /**
+     * The blueprints transposed to StructureLib's native {@code [depth][level][column]} layout.
+     * <p>
+     * {@code SHAPES} is {@code [level][depth]} as written in the {@code .mb} files. The water helpers
+     * ({@code hasWaterAtStructurePosition} / {@code fillStructureWithWater}) index exactly like {@code addShape} does -
+     * {@code shape[a][b].charAt(c)} with {@code a -> Z}, {@code b -> Y}, {@code c -> X} - so they need the transposed
+     * form. Passing the raw blueprint put depth and height the wrong way round, which filled water into a floating blob
+     * away from the machine.
+     */
+    private static final String[][][] WATER_SHAPES = new String[4][][];
+
+    static {
+        for (int i = 0; i < WATER_SHAPES.length; i++) {
+            WATER_SHAPES[i] = StructureUtility.transpose(SHAPES[i]);
+        }
+    }
+
+    /**
      * Controller offsets per tier, in the usual A/B/C order (blocks left of the controller, blocks above it, blocks
      * between the player and it).
      */
@@ -178,6 +195,15 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
 
     /** True once the current run has been punished, so the output is only reduced once. */
     private boolean penaltyApplied;
+
+    /**
+     * True while the structure is standing but the water blocks its blueprint marks with {@code '6'} are still air.
+     * <p>
+     * GTNH 2.9.0 added auto-filling to GT's own 净水厂 and 絮凝单元, and this machine copies it: see
+     * {@code GTStructureUtility.hasWaterAtStructurePosition} / {@code fillStructureWithWater}, which is exactly how
+     * {@code MTEPurificationPlant} does it.
+     */
+    private boolean needsWaterFill;
 
     /** EU/t the run started at, before any random variation. */
     private int baseEut;
@@ -373,13 +399,29 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
             return;
         }
         int[] offset = OFFSETS[tier - 1];
-        if (!checkPiece(PIECES[tier - 1], offset[0], offset[1], offset[2], errors)) return;
+        needsWaterFill = false;
+        if (!checkPiece(PIECES[tier - 1], offset[0], offset[1], offset[2], errors)) {
+            // The piece may be failing only because the water positions are still air. If so, the machine will fill
+            // them
+            // itself during onPostTick instead of leaving the player to place water by hand.
+            needsWaterFill = gregtech.api.util.GTStructureUtility.hasWaterAtStructurePosition(
+                aBaseMetaTileEntity,
+                getExtendedFacing(),
+                WATER_SHAPES[tier - 1],
+                offset[0],
+                offset[1],
+                offset[2],
+                WATER_SYMBOL);
+            return;
+        }
         structureTier = tier;
         checkCasingMin(errors, reinforcedCasings, MIN_REINFORCED_CASINGS);
         checkOneMaintenanceHatch(errors);
         checkHasAnyEnergy(errors);
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
+        // Formed, but the water positions may still need topping up.
+        if (errors.isEmpty()) needsWaterFill = true;
     }
 
     /** The structure tier the machine is standing in, 0 when it is not formed. */
@@ -489,6 +531,33 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
     @Override
     public int getMaxParallelRecipes() {
         return MAX_PARALLEL;
+    }
+
+    /** The blueprint symbol that marks a position which should hold water. */
+    private static final char WATER_SYMBOL = '6';
+
+    /**
+     * Places the water the blueprint asks for, the way GT's own 净水厂 does it: once every 20 ticks, only while the
+     * structure is standing and something is still missing.
+     */
+    @Override
+    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
+        super.onPostTick(aBaseMetaTileEntity, aTick);
+        if (!aBaseMetaTileEntity.isServerSide()) return;
+        if (!needsWaterFill || aTick % 20 != 0) return;
+        int tier = structureTier > 0 ? structureTier : chipTier();
+        if (tier == 0) return;
+        int[] offset = OFFSETS[tier - 1];
+        if (gregtech.api.util.GTStructureUtility.fillStructureWithWater(
+            aBaseMetaTileEntity,
+            getExtendedFacing(),
+            WATER_SHAPES[tier - 1],
+            offset[0],
+            offset[1],
+            offset[2],
+            WATER_SYMBOL)) {
+            needsWaterFill = false;
+        }
     }
 
     // ------------------------------------------------------------------ variable power
@@ -691,32 +760,36 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
 
     // ------------------------------------------------------------------ tooltip
 
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.simpleWaterPurifier.tip." + suffix);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Simple Water Purifier");
+        tt.addMachineType(lang("machineType"));
         for (int line = 1; line <= TOOLTIP_LINES; line++) {
             String key = "simplification.tooltip.simpleWaterPurifier." + line;
             if (StatCollector.canTranslate(key)) tt.addInfo(StatCollector.translateToLocal(key));
         }
         tt.addSeparator()
             .addStaticParallelInfo(MIN_PARALLEL)
-            .addInfo("Parallels are typed into the power panel: " + MIN_PARALLEL + " to " + MAX_PARALLEL + ".")
-            .addInfo("No overclocking: every recipe is fixed at 120 seconds.")
+            .addInfo(lang("parallels") + MIN_PARALLEL + " - " + MAX_PARALLEL + ".")
+            .addInfo(lang("noOverclock"))
             .addUnlimitedTierSkips()
             .addSupportMultiAmp()
             .addSeparator()
             .beginStructureBlock(16, 10, 11, false)
-            .addController(
-                "Front face, column " + (OFFSETS[0][0] + 1) + ", level " + (OFFSETS[0][1] + 1) + " from the top")
-            .addCasing(MIN_REINFORCED_CASINGS + "+", "Reinforced Sterile Water Plant Casing", false)
-            .addEnergyHatch("1+", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addMaintenanceHatch("1", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addInputHatch("1+", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addOutputHatch("1+", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addInputBus("1+", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addOutputBus("1+", "Any Reinforced Sterile Water Plant Casing", 1)
-            .addOtherStructurePart("净水厂升级芯片", "In the controller slot: none for t1, T2/T3/T4 for those tiers")
+            .addController(lang("controllerWhere") + (OFFSETS[0][0] + 1) + ", " + (OFFSETS[0][1] + 1))
+            .addCasing(MIN_REINFORCED_CASINGS + "+", lang("casing"), false)
+            .addEnergyHatch("1+", lang("anyCasing"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addOutputBus("1+", lang("anyCasing"), 1)
+            .addOtherStructurePart(lang("chipName"), lang("chipWhere"))
             .toolTipFinisher();
         return tt;
     }

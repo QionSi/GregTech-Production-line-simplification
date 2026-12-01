@@ -39,7 +39,8 @@ public class SimpleWaterPurifierGui extends MTEMultiBlockBaseGui<MTESimpleWaterP
     }
 
     private ToggleButton createWirelessButton(PanelSyncManager syncManager) {
-        return createDisableableToggleButton(
+        return GuiCompat.createDisableableToggleButton(
+            this,
             syncManager,
             syncManager.findSyncHandler(WIRELESS_SYNC, BooleanSyncValue.class),
             () -> true,

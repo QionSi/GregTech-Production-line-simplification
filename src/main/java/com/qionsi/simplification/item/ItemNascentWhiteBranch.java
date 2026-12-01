@@ -16,6 +16,7 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.play.server.S06PacketUpdateHealth;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ChunkCoordinates;
@@ -221,28 +222,46 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
     // Effects
     // ---------------------------------------------------------------------------------------------------------------
 
+    /** Which effects have already reported a failure, so each one is noisy exactly once. */
+    private static final java.util.Set<String> failedEffects = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** Set after the first failure so a broken tick cannot flood the log. */
     private static boolean effectsFailureReported;
 
-    private static final Field SATURATION_LEVEL = saturationLevelField();
-
     private static void applyEffects(EntityPlayer player, boolean justEquipped) {
+        // Each effect is guarded on its own. They used to share one try, and the "report once" flag below then hid
+        // every later failure - which is exactly what makes "it works in single player but half works on a server"
+        // impossible to diagnose from a server log: single player hides the failure behind a client that happens to
+        // coincide, a dedicated server does not.
+        runEffect(player, "keepAlive", () -> keepAlive(player));
+        runEffect(player, "keepFed", () -> keepFed(player));
+        runEffect(player, "keepFlying", () -> keepFlying(player));
+        runEffect(player, "keepBuffed", () -> keepBuffed(player));
+        runEffect(player, "keepWarp", () -> keepWarp(player, justEquipped));
+        if (justEquipped || player.ticksExisted % RESEARCH_INTERVAL == 0) {
+            runEffect(player, "unlockAllResearch", () -> unlockAllResearch(player));
+        }
+        runEffect(player, "rescueFromTheVoid", () -> rescueFromTheVoid(player));
+    }
+
+    /**
+     * Runs one effect and reports a failure under its own name, at most once per effect.
+     * <p>
+     * This runs every tick for every wearer, so the full trace is only ever printed once per effect - but the name is
+     * what matters, because it says which of the effects is the one that does not work on a dedicated server.
+     */
+    private static void runEffect(EntityPlayer player, String name, Runnable effect) {
         try {
-            keepAlive(player);
-            keepFed(player);
-            keepFlying(player);
-            keepBuffed(player);
-            keepWarp(player, justEquipped);
-            if (justEquipped || player.ticksExisted % RESEARCH_INTERVAL == 0) unlockAllResearch(player);
-            rescueFromTheVoid(player);
+            effect.run();
         } catch (Throwable t) {
-            // This runs every tick for every wearer. Reporting the full trace each time is what filled a player's log
-            // with hundreds of megabytes per minute, so a repeated failure is reported once and then stays quiet.
-            if (!effectsFailureReported) {
-                effectsFailureReported = true;
+            if (failedEffects.add(name)) {
                 MyMod.LOG.error(
-                    "The Nascent White Branch could not apply its effects to " + player.getCommandSenderName()
-                        + "; it will keep retrying every tick, but this is the only time the failure is reported.",
+                    "The Nascent White Branch could not apply '" + name
+                        + "' to "
+                        + player.getCommandSenderName()
+                        + "; it will keep retrying every tick, but this is the only time '"
+                        + name
+                        + "' is reported.",
                     t);
             }
         }
@@ -295,44 +314,155 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
      */
     private static void keepFed(EntityPlayer player) {
         FoodStats stats = player.getFoodStats();
-        if (stats.getFoodLevel() != FOOD) stats.setFoodLevel(FOOD);
-        if (SATURATION_LEVEL == null) return;
+        boolean changed = false;
+        int level = foodLevel(stats);
+        if (level >= 0 && level != FOOD) {
+            if (applyFoodLevel(stats, FOOD)) changed = true;
+        }
+        float saturation = saturation(stats);
+        if (saturation >= 0.0F && saturation < FOOD) {
+            if (setSaturation(stats, FOOD)) changed = true;
+        }
+        if (changed) syncFood(player, stats);
+    }
+
+    /**
+     * Tells the client about the food values that were just written.
+     * <p>
+     * On a dedicated server this is what makes 饱食度 actually show up. 1.7.10 keeps the client's hunger bar up to date
+     * with {@code S06PacketUpdateHealth}, which {@code PlayerFoodStats} sends from its own update hook when it notices
+     * a
+     * change. Writing {@code foodSaturationLevel} through reflection bypasses that hook, so the field moves on the
+     * server and the client never hears about it - the symptom is "food level is restored but saturation is not",
+     * or, when both are written, "it works in single player but not on a server".
+     * <p>
+     * The packet carries health as well, because the client replaces all three values at once; passing the current
+     * health keeps it consistent with the {@code keepAlive} bonus.
+     */
+    private static void syncFood(EntityPlayer player, FoodStats stats) {
+        if (!(player instanceof EntityPlayerMP)) return;
+        EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
+        float saturation = saturation(stats);
+        if (saturation < 0.0F) saturation = 0.0F;
         try {
-            if (SATURATION_LEVEL.getFloat(stats) < FOOD) SATURATION_LEVEL.setFloat(stats, FOOD);
-        } catch (Throwable ignored) {
-            // The food level is the part that matters for survival; saturation is the visual overlay.
+            serverPlayer.playerNetServerHandler.sendPacket(
+                new S06PacketUpdateHealth(serverPlayer.getHealth(), Math.max(0, foodLevel(stats)), saturation));
+        } catch (Throwable t) {
+            MyMod.LOG.warn("Could not sync the food values of " + player.getCommandSenderName(), t);
         }
     }
 
     /**
-     * {@code FoodStats.foodSaturationLevel}, which has no cross-side accessor in 1.7.10.
+     * 饱食度字段,按"实际类"查找。
      * <p>
-     * The field is named {@code foodSaturationLevel} in MCP and {@code field_75125_b} in the obfuscated runtime, so
-     * both are tried. An earlier version asked for {@code saturationLevel}, which is not a field of {@code FoodStats}
-     * at all - the real names are {@code foodSaturationLevel} / {@code field_75125_b}, and {@code field_75124_e} is
-     * {@code prevFoodLevel}.
+     * 1.7.10 keeps the authoritative hunger values on {@code PlayerFoodStats}, the subclass a server player uses, and
+     * that subclass <b>redeclares</b> {@code foodLevel} and {@code foodSaturationLevel}, shadowing the ones on
+     * {@code FoodStats}. Looking the field up on {@code FoodStats.class} - which is what an earlier version did -
+     * writes
+     * a copy nobody reads: the server's numbers never move and the hunger bar never fills, on a dedicated server only.
      * <p>
-     * The failure message is built from the throwable's class and text instead of handing the throwable itself to the
-     * logger. Log4j formats a throwable by walking its stack frames, which makes it load the classes those frames
-     * name; under GTNH's class loader that load can fail inside the logger, and the logger's own exception then
-     * escapes this catch and takes the whole pre-init down with it.
+     * So the lookup starts at {@code stats.getClass()} and walks up. The first match is the most derived class, which
+     * is
+     * the one the game actually reads.
+     * <p>
+     * The name is {@code foodSaturationLevel} in MCP and {@code field_75125_b} in the obfuscated runtime; both are
+     * tried so the same jar works in a dev environment and in a pack.
      */
-    private static Field saturationLevelField() {
-        // The field is called foodSaturationLevel in MCP and field_75125_b in the obfuscated runtime. Both names are
-        // tried, so the same jar works in a dev environment and in a pack.
-        for (String name : new String[] { "foodSaturationLevel", "field_75125_b" }) {
-            try {
-                Field field = FoodStats.class.getDeclaredField(name);
-                field.setAccessible(true);
-                return field;
-            } catch (Throwable ignored) {
-                // try the next name
+    private static Field saturationField(Class<?> owner) {
+        for (Class<?> type = owner; type != null && type != Object.class; type = type.getSuperclass()) {
+            for (String name : new String[] { "foodSaturationLevel", "field_75125_b" }) {
+                try {
+                    Field field = type.getDeclaredField(name);
+                    field.setAccessible(true);
+                    return field;
+                } catch (Throwable ignored) {
+                    // try the next name, then the superclass
+                }
             }
         }
-        MyMod.LOG.warn(
-            "Could not reach FoodStats.foodSaturationLevel; the Nascent White Branch will keep the food level up but "
-                + "leave saturation alone.");
         return null;
+    }
+
+    /**
+     * {@code FoodStats.foodLevel}, again looked up on the concrete class first.
+     * <p>
+     * {@code setFoodLevel(int)} is safe to call in a dev environment but the method is not present on both sides in
+     * every
+     * mapping, and a {@code NoSuchMethodError} thrown here used to take the whole effect with it. Writing the field
+     * directly avoids depending on which methods survived the client-only stripping.
+     */
+    private static Field foodLevelField(Class<?> owner) {
+        for (Class<?> type = owner; type != null && type != Object.class; type = type.getSuperclass()) {
+            for (String name : new String[] { "foodLevel", "field_75117_a" }) {
+                try {
+                    Field field = type.getDeclaredField(name);
+                    field.setAccessible(true);
+                    return field;
+                } catch (Throwable ignored) {
+                    // try the next name, then the superclass
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Reads the wearer's food level, or {@code -1} when the field cannot be reached. */
+    private static int foodLevel(FoodStats stats) {
+        Field field = foodLevelField(stats.getClass());
+        if (field == null) return -1;
+        try {
+            return field.getInt(stats);
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    /**
+     * Writes the wearer's food level by calling {@code setFoodLevel} / {@code func_75114_a} on the concrete class.
+     * <p>
+     * Writing the {@code foodLevel} field directly was tried and is wrong: the obfuscated name guessed for it does not
+     * correspond to that field in every mapping, and writing the wrong int slot left the wearer with an empty hunger
+     * bar. Calling the method is safer - the server player's {@code PlayerFoodStats} overrides it, so the lookup finds
+     * a
+     * real method even though {@code FoodStats.func_75114_a} itself was stripped from the server build.
+     */
+    private static boolean applyFoodLevel(FoodStats stats, int value) {
+        for (Class<?> type = stats.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (String name : new String[] { "setFoodLevel", "func_75114_a" }) {
+                try {
+                    java.lang.reflect.Method method = type.getDeclaredMethod(name, int.class);
+                    method.setAccessible(true);
+                    method.invoke(stats, value);
+                    return true;
+                } catch (Throwable ignored) {
+                    // try the next name, then the superclass
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Reads the wearer's saturation, or {@code -1} when the field cannot be reached. */
+    private static float saturation(FoodStats stats) {
+        Field field = saturationField(stats.getClass());
+        if (field == null) return -1.0F;
+        try {
+            return field.getFloat(stats);
+        } catch (Throwable ignored) {
+            return -1.0F;
+        }
+    }
+
+    /** Writes the wearer's saturation, returning false when it could not be reached. */
+    private static boolean setSaturation(FoodStats stats, float value) {
+        Field field = saturationField(stats.getClass());
+        if (field == null) return false;
+        try {
+            field.setFloat(stats, value);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Creative flight, handed out once and then left alone. */
@@ -340,6 +470,33 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
         if (!player.capabilities.allowFlying) {
             player.capabilities.allowFlying = true;
             player.sendPlayerAbilities();
+        }
+    }
+
+    /**
+     * 判断一个药水效果是不是"坏的"。
+     * <p>
+     * {@code Potion.isBadEffect()} is {@code @SideOnly(Side.CLIENT)} in 1.7.10, so the server build does not contain it
+     * at all - calling it threw {@code NoSuchMethodError: Potion.func_76398_f()} every tick and took the rest of the
+     * effect list with it. The vanilla harmful effects are therefore listed by id, which is stable.
+     * <p>
+     * Ids not in this set are left alone. That means a harmful effect added by another mod is not removed; the
+     * alternative is to reflect into {@code Potion} for a client-only flag, which is exactly what broke before.
+     */
+    private static boolean isBadPotion(int id) {
+        switch (id) {
+            case 2: // Slowness
+            case 4: // Mining Fatigue
+            case 7: // Instant Damage
+            case 9: // Nausea
+            case 15: // Blindness
+            case 17: // Hunger
+            case 18: // Weakness
+            case 19: // Poison
+            case 20: // Wither
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -353,8 +510,7 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
             }
         }
         for (PotionEffect effect : new ArrayList<>(player.getActivePotionEffects())) {
-            Potion potion = Potion.potionTypes[effect.getPotionID()];
-            if (potion != null && potion.isBadEffect()) player.removePotionEffect(effect.getPotionID());
+            if (isBadPotion(effect.getPotionID())) player.removePotionEffect(effect.getPotionID());
         }
     }
 
@@ -377,10 +533,18 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
 
         int permanent = knowledge.getWarpPerm(name);
         int sticky = knowledge.getWarpSticky(name);
+        int temporary = knowledge.getWarpTemp(name);
         int[] last = LAST_SEEN_WARP.get(name);
 
-        // Nothing to do on a tick where the warp we watch has not moved and the branch was already worn.
-        boolean changed = justEquipped || last == null || last[0] != permanent || last[1] != sticky;
+        // Temporary warp decays on its own, so it is topped up only once it has fallen below half the target. Watching
+        // it every tick was what used to spam the client with warp notices; letting it decay all the way to zero was
+        // the
+        // opposite mistake - 临时扭曲 is supposed to stay near 30, not drain to nothing. Half the target is the middle
+        // ground: it never reaches zero, and a refill happens only every 15 points of decay.
+        boolean temporaryLow = temporary < WARP_TEMP / 2;
+
+        // Nothing to do on a tick where nothing we watch has moved and the branch was already worn.
+        boolean changed = justEquipped || last == null || last[0] != permanent || last[1] != sticky || temporaryLow;
         if (!changed) return;
 
         knowledge.setWarpTemp(name, WARP_TEMP);

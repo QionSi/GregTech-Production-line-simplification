@@ -753,6 +753,10 @@ public class MTEMolecularPolymerFabricator extends MTEExtendedPowerMultiBlockBas
     }
 
     // ------------------------------------------------------------------ tooltip
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.molecularPolymerFabricator.tip." + suffix);
+    }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
@@ -763,8 +767,8 @@ public class MTEMolecularPolymerFabricator extends MTEExtendedPowerMultiBlockBas
             if (StatCollector.canTranslate(key)) tt.addInfo(StatCollector.translateToLocal(key));
         }
         tt.addSeparator()
-            .addInfo("Parallels are typed into the power panel: " + MIN_PARALLEL + " to " + MAX_PARALLEL + ".")
-            .addInfo("Tier 2 structure unlocks the parallel timeline mode; tier 1 runs single step only.")
+            .addInfo(lang("parallels") + MIN_PARALLEL + " - " + MAX_PARALLEL + ".")
+            .addInfo(lang("tier2"))
             .addSeparator()
             // beginStructureBlock takes width, height and depth in that order, all three read off the blueprint so an
             // edit to the structure keeps the tooltip correct.
@@ -778,16 +782,16 @@ public class MTEMolecularPolymerFabricator extends MTEExtendedPowerMultiBlockBas
                     + ", level "
                     + (VERTICAL_OFF_SET + 1)
                     + " from the top")
-            .addCasing(MIN_INERT_CASINGS + "+", "Chemically Inert Machine Casing", false)
+            .addCasing(MIN_INERT_CASINGS + "+", lang("casing"), false)
             // Every hatch of this machine goes on a chemically inert casing, which is what the design document says.
-            .addEnergyHatch("1+", "Any Chemically Inert Machine Casing (optional when the wireless switch is on)", 1)
-            .addMaintenanceHatch("1", "Any Chemically Inert Machine Casing", 1)
-            .addInputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addInputBus("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputBus("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOtherStructurePart("Clean Stainless Steel Machine Casing", "The A positions")
-            .addOtherStructurePart("Tungstensteel / Neutronium Frame Box", "The C positions (t1) or F positions (t2)")
+            .addEnergyHatch("1+", lang("anyCasingOptional"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addOutputBus("1+", lang("anyCasing"), 1)
+            .addOtherStructurePart(lang("steelName"), lang("steelWhere"))
+            .addOtherStructurePart(lang("frameName"), lang("frameWhere"))
             .addOtherStructurePart(
                 "Thaumcraft mysterious block / Space Time Continuum Ripper",
                 "The D positions (t1) or G positions (t2)")

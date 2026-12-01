@@ -542,6 +542,10 @@ public class MTEModernIndustrialPark extends MTEExtendedPowerMultiBlockBase<MTEM
     }
 
     // ------------------------------------------------------------------ tooltip
+    /** Shorthand for a tooltip language key. */
+    private static String lang(String suffix) {
+        return StatCollector.translateToLocal("simplification.tooltip.modernIndustrialPark.tip." + suffix);
+    }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
@@ -554,7 +558,7 @@ public class MTEModernIndustrialPark extends MTEExtendedPowerMultiBlockBase<MTEM
         tt.addSeparator()
             .addStaticParallelInfo(BASE_PARALLELS)
             .addDynamicMultiplicativeParallelInfo(PARALLELS_PER_GLASS_TIER, TooltipTier.GLASS)
-            .addInfo("+" + TIME_PER_COIL_TIER_PERCENT + "% recipe time saved per heating coil tier")
+            .addInfo("+" + TIME_PER_COIL_TIER_PERCENT + lang("timePerCoil"))
             .addPerfectOCInfo()
             .addUnlimitedTierSkips()
             .addSupportMultiAmp()
@@ -566,15 +570,15 @@ public class MTEModernIndustrialPark extends MTEExtendedPowerMultiBlockBase<MTEM
                 false)
             .addController(
                 "Front face, level " + (VERTICAL_OFF_SET + 1) + " from the top, column " + (HORIZONTAL_OFF_SET + 1))
-            .addCasing(MIN_INERT_CASINGS + "+", "Chemically Inert Machine Casing", false)
-            .addEnergyHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addMaintenanceHatch("1", "Any Chemically Inert Machine Casing", 1)
-            .addInputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputHatch("1+", "Any Chemically Inert Machine Casing", 1)
-            .addInputBus("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOutputBus("1+", "Any Chemically Inert Machine Casing", 1)
-            .addOtherStructurePart("Any borosilicate glass", "The A positions, sets the parallel bonus")
-            .addOtherStructurePart("Any heating coil", "The T positions, sets the duration bonus")
+            .addCasing(MIN_INERT_CASINGS + "+", lang("casing"), false)
+            .addEnergyHatch("1+", lang("anyCasing"), 1)
+            .addMaintenanceHatch("1", lang("anyCasing"), 1)
+            .addInputHatch("1+", lang("anyCasing"), 1)
+            .addOutputHatch("1+", lang("anyCasing"), 1)
+            .addInputBus("1+", lang("anyCasing"), 1)
+            .addOutputBus("1+", lang("anyCasing"), 1)
+            .addOtherStructurePart(lang("glassName"), lang("glassWhere"))
+            .addOtherStructurePart(lang("coilName"), lang("coilWhere"))
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();

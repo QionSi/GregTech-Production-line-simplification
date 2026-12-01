@@ -419,17 +419,36 @@ public final class TranscendentCatalystRecipes {
      * fourth, liquid air, is a plain GregTech fluid.
      */
     private static void resolveCoolants() {
-        addCoolant("liquid air", Materials.LiquidAir.getFluid(1), 100_000);
-        // GregTech knows the IC2 coolant by name, which is steadier than going through its cell.
-        addCoolant("IC2 coolant", GTModHandler.getIC2Coolant(1), 10_000);
-        addCoolant("super coolant", Materials.SuperCoolant.getFluid(1), 1_000);
-        // The two coolants that are not plain GregTech fluids are looked up by the name of the cell that holds them,
-        // because a numerical item id is handed out at runtime and would point at something else in another pack.
-        addCoolant("liquid helium", fluidByContainerName(LIQUID_HELIUM_NAMES, 1), 100);
+        // All four come straight out of GregTech's own material registry. The previous version looked liquid helium up
+        // by the display name of its cell, which depended on how the pack localised that cell and silently produced
+        // nothing when the name did not match - the machine then reported "no recipe" because the coolant list was
+        // empty or held the wrong fluid.
+        addCoolant("液态空气 / liquid air", materialFluid(Materials.LiquidAir, 1_000), 100_000);
+        addCoolant("IC2 冷却液 / IC2 coolant", GTModHandler.getIC2Coolant(1_000), 10_000);
+        addCoolant("超级冷却液 / super coolant", materialFluid(Materials.SuperCoolant, 1_000), 1_000);
+        addCoolant("液氦 / liquid helium", materialFluid(Materials.Helium, 1_000), 100);
     }
 
-    /** Display names the liquid helium cell goes by; the first is the one the design document shows. */
-    private static final String[] LIQUID_HELIUM_NAMES = { "液氦cell", "液氦 Cell", "液氦单元", "Liquid Helium Cell" };
+    /**
+     * The fluid form of a material, whichever of the three registries actually holds it.
+     * <p>
+     * GregTech keeps liquid and gas forms separately, and which one a material has depends on how it was registered:
+     * {@code Helium} is a gas, {@code LiquidAir} and {@code SuperCoolant} are liquids. Trying all three means a
+     * material
+     * whose form changed between versions still resolves instead of quietly dropping the coolant.
+     */
+    private static FluidStack materialFluid(Materials material, int amount) {
+        if (material == null) return null;
+        FluidStack found = material.getFluid(amount);
+        if (found != null) return found;
+        found = material.getGas(amount);
+        if (found != null) return found;
+        try {
+            return material.getMolten(amount);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
 
     /** Display names the concentrated primordial stellar plasma mixture cell goes by. */
     private static final String[] STELLAR_PLASMA_NAMES = { "浓缩原始恒星等离子体混合物cell", "浓缩原始恒星等离子体混合物 Cell", "浓缩原始恒星等离子体混合物单元",

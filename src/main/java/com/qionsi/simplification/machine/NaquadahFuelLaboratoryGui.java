@@ -42,7 +42,8 @@ public class NaquadahFuelLaboratoryGui extends MTEMultiBlockBaseGui<MTENaquadahF
     }
 
     private ToggleButton createWirelessButton(PanelSyncManager syncManager) {
-        return createDisableableToggleButton(
+        return GuiCompat.createDisableableToggleButton(
+            this,
             syncManager,
             syncManager.findSyncHandler(WIRELESS_SYNC, BooleanSyncValue.class),
             () -> true,
