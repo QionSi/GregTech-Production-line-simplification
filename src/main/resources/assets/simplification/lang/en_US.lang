@@ -141,6 +141,15 @@ simplification.tooltip.simpleWaterPurifier.12=The structure tier is chosen by th
 simplification.tooltip.simpleWaterPurifier.13=Every hatch goes on a Reinforced Sterile Water Plant Casing
 simplification.tooltip.simpleWaterPurifier.14=Without a Grid Upgrade Hatch the machine varies its draw twice per recipe, at 25% and 75%, by a random +-20% of the original figure
 simplification.tooltip.simpleWaterPurifier.15=If the energy hatches cannot deliver the varied draw within 5% for 15 seconds the run is punished: its output drops by 95%
+simplification.tooltip.simpleWaterPurifier.16=When the machine's actual required power does not match the maximum input power, it triggers a penalty that removes 95% of the output (no penalty while a Grid Upgrade Hatch is installed)
+simplification.tooltip.simpleWaterPurifier.tip.anyCasing=Any Reinforced Sterile Water Plant Casing
+simplification.tooltip.simpleWaterPurifier.tip.casing=Reinforced Sterile Water Plant Casing
+simplification.tooltip.simpleWaterPurifier.tip.chipName=Purification Plant Upgrade Chip
+simplification.tooltip.simpleWaterPurifier.tip.chipWhere=Controller slot
+simplification.tooltip.simpleWaterPurifier.tip.controllerWhere=Controller at
+simplification.tooltip.simpleWaterPurifier.tip.machineType=Simple Water Purifier
+simplification.tooltip.simpleWaterPurifier.tip.noOverclock=This machine does not overclock; every recipe is fixed at 120 seconds
+simplification.tooltip.simpleWaterPurifier.tip.parallels=Parallels are typed into the power panel:
 simplification.recipe.simple_water_purifier=Simple Water Purifier
 simplification.simple_water.button.wireless=Power source: wireless network
 simplification.simple_water.button.wireless.off=Off - power comes from the energy hatches
@@ -154,14 +163,17 @@ simplification.tooltip.aruReflection.1=Deep in the Red King's tomb lies Aru, the
 simplification.tooltip.aruReflection.2=When the World Tree was corrupted and the old record system neared collapse, the Lord of Wisdom found Aru shared that technology, rewrote it, and set it in the Tree's place - wired to the ley lines and powered by the Eternal Oasis, so this unfinished paradise now carries the world's data and memory.
 simplification.tooltip.aruReflection.3=The paradise threads of the Red King's age still run underneath; but the promise of the far shore has become the centre of this one.
 simplification.tooltip.aruReflection.4=Burns EU directly to produce computation, 100 EU per unit
-simplification.tooltip.aruReflection.5=Mod: GT Simplification  Contributors: Berylite, QionSi
+simplification.tooltip.aruReflection.5=Mod: GT Simplification  Contributors: Berylite, QionSi, Halvamazd_eSIM
 simplification.tooltip.aruReflection.6=The energy hatch tier never limits the recipe voltage
 simplification.tooltip.aruReflection.7=Supports multi-amp energy hatches and laser hatches
-simplification.tooltip.aruReflection.tip.anyCasing=Any Cut Sandstone
-simplification.tooltip.aruReflection.tip.casing=Cut Sandstone
-simplification.tooltip.aruReflection.tip.consumes=Consumes 
+simplification.tooltip.aruReflection.tip.anyCasing=Any Smooth Quartz
+simplification.tooltip.aruReflection.tip.casing=Smooth Quartz
+simplification.tooltip.aruReflection.tip.consumes=Consumes
 simplification.tooltip.aruReflection.tip.controllerWhere=Where the emerald block was
+simplification.tooltip.aruReflection.tip.dataOutput=Computation Output Hatch
+simplification.tooltip.aruReflection.tip.laserTarget=Laser Target Hatch
 simplification.tooltip.aruReflection.tip.perComputation= EU per unit of computation produced
+simplification.tooltip.aruReflection.structureNote=Computation output hatches, maintenance hatches and energy hatches (including laser target hatches) can be placed on any Smooth Quartz
 
 # ============================================================================
 # 硅岩燃料研究与试验机 / Naquadah Fuel Research and Test Machine

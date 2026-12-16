@@ -10,6 +10,7 @@ import com.qionsi.simplification.item.ModItems;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.MetaTileEntityIDs;
 import tectech.recipe.TTRecipeAdder;
 import tectech.recipe.TecTechRecipeMaps;
 
@@ -64,20 +65,31 @@ public final class AruReflectionRecipe {
     private static final int SOLDER_AMOUNT = 128_000;
 
     private static boolean registered;
+    private static boolean deferred;
 
     private AruReflectionRecipe() {}
 
     /** Registers the research-station / assembly line recipe. Safe to call twice. */
     public static void init() {
         if (registered) return;
+        // The research item is one of this mod's own items, which ModItems registers after ModContent calls this.
+        // Deferring to the end of GregTech's postload, the same way the other recipe classes do, is what makes
+        // ModItems.nascentWhiteBranch exist here. Without it the null research item made this method report the
+        // recipe skipped and mark itself registered, so the controller recipe was never added at all.
+        if (!deferred) {
+            deferred = true;
+            MyMod.LOG.info("Aru's Reflection's assembly line recipe will be registered after GregTech's postload.");
+            GregTechAPI.sAfterGTPostload.add(AruReflectionRecipe::init);
+            return;
+        }
         registered = true;
 
         ItemStack researchItem = ModItems.nascentWhiteBranch == null ? null
             : new ItemStack(ModItems.nascentWhiteBranch, 1);
         ItemStack controller = GregTechAPI.METATILEENTITIES[MetaTileIDs.ARU_REFLECTION_CONTROLLER] == null ? null
             : GregTechAPI.METATILEENTITIES[MetaTileIDs.ARU_REFLECTION_CONTROLLER].getStackForm(1);
-        ItemStack quantumComputer = GregTechAPI.METATILEENTITIES[15311] == null ? null
-            : GregTechAPI.METATILEENTITIES[15311].getStackForm(4);
+        ItemStack quantumComputer = GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.QuantumComputer.ID] == null ? null
+            : GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.QuantumComputer.ID].getStackForm(4);
 
         if (researchItem == null || controller == null || quantumComputer == null) {
             MyMod.LOG.error(

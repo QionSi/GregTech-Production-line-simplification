@@ -1,8 +1,13 @@
 package com.qionsi.simplification.block;
 
+import java.util.List;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockWall;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 
@@ -28,6 +33,22 @@ public class BlockAruWall extends BlockWall {
         setBlockName("simplification.aruWall." + name);
         setHardness(2.0F);
         setResistance(10.0F);
+    }
+
+    /**
+     * BlockWall's inherited implementation adds both metadata 0 and 1. This wall has no second variant, so that made
+     * every wall show up twice, the second one without a recipe. Keep only metadata 0.
+     */
+    @Override
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @SideOnly(Side.CLIENT)
+    public void getSubBlocks(Item item, CreativeTabs tab, List list) {
+        list.add(new ItemStack(item, 1, 0));
+    }
+
+    @Override
+    public int damageDropped(int meta) {
+        return 0;
     }
 
     @Override

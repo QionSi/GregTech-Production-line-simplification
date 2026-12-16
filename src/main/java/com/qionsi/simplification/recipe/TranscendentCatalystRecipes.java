@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.qionsi.simplification.MyMod;
@@ -183,7 +181,9 @@ public final class TranscendentCatalystRecipes {
         // the
         // user asked for a fixed duration of five seconds instead of the document's ten. Its last ingredient is the
         // concentrated primordial stellar plasma mixture, which the player knows as a filled cell.
-        FluidStack stellarPlasma = fluidByContainerName(STELLAR_PLASMA_NAMES, 25);
+        // Materials.RawStarMatter is GT's own material and its default local name is exactly "Condensed Raw Stellar
+        // Plasma Mixture". Using the material directly avoids the name scan and the old numeric-container lookup.
+        FluidStack stellarPlasma = Materials.RawStarMatter.getFluid(25);
         if (stellarPlasma == null) {
             MyMod.LOG.error(
                 "Could not find the concentrated primordial stellar plasma mixture; the stellar catalyst recipe is not "
@@ -402,21 +402,8 @@ public final class TranscendentCatalystRecipes {
         return array == null ? 0 : array.length;
     }
 
-    /** The item id and metadata of the concentrated primordial stellar plasma mixture cell. */
-    private static final int STELLAR_PLASMA_ITEM_ID = 5653;
-    private static final int STELLAR_PLASMA_META = 144;
-
-    /** The item id and metadata of the liquid helium cell. */
-    private static final int LIQUID_HELIUM_ITEM_ID = 5653;
-    private static final int LIQUID_HELIUM_META = 1249;
-
-    /** The item id and metadata of the IC2 coolant cell. */
-    private static final int COOLANT_ITEM_ID = 5653;
-    private static final int COOLANT_META = 5;
-
     /**
-     * Resolves the four coolants by their cell ids. Three of them are cells the design document names by item id; the
-     * fourth, liquid air, is a plain GregTech fluid.
+     * Resolves the four coolants from GT's material registry (IC2 coolant comes from GT's IC2 bridge).
      */
     private static void resolveCoolants() {
         // All four come straight out of GregTech's own material registry. The previous version looked liquid helium up
@@ -450,44 +437,6 @@ public final class TranscendentCatalystRecipes {
         }
     }
 
-    /** Display names the concentrated primordial stellar plasma mixture cell goes by. */
-    private static final String[] STELLAR_PLASMA_NAMES = { "浓缩原始恒星等离子体混合物cell", "浓缩原始恒星等离子体混合物 Cell", "浓缩原始恒星等离子体混合物单元",
-        "Concentrated Primordial Stellar Plasma Mixture Cell" };
-
-    /**
-     * Finds the fluid of a filled container by the name that container is shown under.
-     * <p>
-     * The design document names these fluids by cell, and the cells are not always in Forge's container registry under
-     * a lookup that takes an item id, so the whole registry is walked instead and the display names are compared. That
-     * also means the lookup survives a pack that hands out different ids. Colour codes are stripped from the names
-     * before comparing, since the cells are coloured.
-     */
-    private static FluidStack fluidByContainerName(String[] candidates, int amount) {
-        for (String candidate : candidates) {
-            for (FluidContainerRegistry.FluidContainerData data : FluidContainerRegistry
-                .getRegisteredFluidContainerData()) {
-                if (data == null || data.filledContainer == null || data.fluid == null) continue;
-                String display = withoutColours(data.filledContainer.getDisplayName());
-                if (display.equalsIgnoreCase(candidate)) {
-                    FluidStack found = data.fluid.copy();
-                    found.amount = amount;
-                    MyMod.LOG.info("Resolved '{}' to {} through its container", display, found.getUnlocalizedName());
-                    return found;
-                }
-            }
-        }
-        MyMod.LOG.error(
-            "None of the containers {} is registered; that fluid cannot be used",
-            String.join(" / ", candidates));
-        return null;
-    }
-
-    private static String withoutColours(String text) {
-        return text == null ? null
-            : text.replaceAll("\u00a7.", "")
-                .trim();
-    }
-
     private static void addCoolant(String name, FluidStack fluid, int amount) {
         if (fluid == null) {
             MyMod.LOG.error("Could not resolve the coolant '{}'; it is left out of the pool", name);
@@ -517,30 +466,4 @@ public final class TranscendentCatalystRecipes {
         return GTUtility.copyAmountUnsafe(amount, GTOreDictUnificator.get(OrePrefixes.dust, material, 1));
     }
 
-    /**
-     * Reads the fluid out of a filled container, which is how the design document names the coolants and the stellar
-     * plasma mixture: the id of the item and its metadata.
-     * <p>
-     * GregTech's own cells and fluid display items are not always in Forge's container registry, so the lookups are
-     * tried in turn and the one that worked is written into the log.
-     */
-    private static FluidStack fluidFromCell(int itemId, int meta, int amount) {
-        Item item = Item.getItemById(itemId);
-        if (item == null) {
-            MyMod.LOG.error("There is no item with the id {}", itemId);
-            return null;
-        }
-        ItemStack stack = new ItemStack(item, 1, meta);
-        FluidStack fluid = GTUtility.getFluidFromContainerOrFluidDisplay(stack);
-        if (fluid == null) fluid = FluidContainerRegistry.getFluidForFilledItem(stack);
-        if (fluid == null) fluid = GTUtility.getFluidForFilledItem(stack, true);
-        if (fluid == null) {
-            MyMod.LOG.error("The item {}:{} does not hold a fluid", itemId, meta);
-            return null;
-        }
-        FluidStack wanted = fluid.copy();
-        wanted.amount = amount;
-        MyMod.LOG.info("The item {}:{} holds {}", itemId, meta, wanted.getUnlocalizedName());
-        return wanted;
-    }
 }

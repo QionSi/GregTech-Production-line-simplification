@@ -25,6 +25,10 @@ public class MTEHatchGridUpgrade extends MTEHatch {
     /** {@code iconsets/OVERLAY_FULLAUTOMAINTENANCE}, the icon 创造维护仓 (debug 维护仓) uses. */
     private static IIconContainer face;
 
+    /** Cached inventory rendering: the base texture plus the debug-maintenance overlay on the front face. */
+    private ITexture[][] inventoryBaseTextures;
+    private ITexture[][] inventoryTextures;
+
     public MTEHatchGridUpgrade(int aID, String aName, String aNameRegional, int aTier) {
         super(
             aID,
@@ -59,20 +63,39 @@ public class MTEHatchGridUpgrade extends MTEHatch {
      */
     @Override
     public ITexture[] getTexturesActive(ITexture aBaseTexture) {
-        return texturesFor(aBaseTexture);
+        return new ITexture[] { aBaseTexture };
     }
 
     @Override
     public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
-        return texturesFor(aBaseTexture);
+        return new ITexture[] { aBaseTexture };
     }
 
-    private ITexture[] texturesFor(ITexture aBaseTexture) {
-        // No tile entity means this is the inventory / NEI form, which keeps the debug maintenance hatch icon.
-        if (getBaseMetaTileEntity() == null) {
-            return new ITexture[] { aBaseTexture, TextureFactory.of(face()) };
+    /**
+     * Inventory / NEI form: the casing texture plus the debug maintenance overlay. The old implementation tested
+     * {@code getBaseMetaTileEntity() == null}, but GT's id constructor also creates an empty BaseMetaTileEntity for the
+     * registered prototype, so that test is never true and the item showed the same texture as the placed hatch.
+     */
+    @Override
+    public ITexture[][] getInventoryTextures() {
+        ITexture[][] base = super.getInventoryTextures();
+        if (base == null) return null;
+        if (base == inventoryBaseTextures) return inventoryTextures;
+        inventoryBaseTextures = base;
+        ITexture[][] result = new ITexture[base.length][];
+        for (int side = 0; side < base.length; side++) {
+            result[side] = base[side];
         }
-        return new ITexture[] { aBaseTexture };
+        // getOrCreateInventoryTextures asks for DOWN, UP, NORTH, SOUTH, WEST, EAST with aFacing = WEST, so the
+        // west face at index 4 is the front face that carries the overlay (the same as the debug maintenance hatch).
+        if (result.length > 4 && result[4] != null) {
+            ITexture[] front = new ITexture[result[4].length + 1];
+            System.arraycopy(result[4], 0, front, 0, result[4].length);
+            front[result[4].length] = TextureFactory.of(face());
+            result[4] = front;
+        }
+        inventoryTextures = result;
+        return result;
     }
 
     private static IIconContainer face() {

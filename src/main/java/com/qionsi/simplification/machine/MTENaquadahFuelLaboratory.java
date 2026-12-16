@@ -614,12 +614,22 @@ public class MTENaquadahFuelLaboratory extends MTEExtendedPowerMultiBlockBase<MT
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setBoolean("naqFuelWireless", wirelessEnergyMode);
+        aNBT.setInteger("naqFuelActiveGrade", activeGrade);
+        aNBT.setString("naqFuelPendingDynamoEnergy", pendingDynamoEnergy.toString());
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         wirelessEnergyMode = aNBT.getBoolean("naqFuelWireless");
+        activeGrade = aNBT.getInteger("naqFuelActiveGrade");
+        if (aNBT.hasKey("naqFuelPendingDynamoEnergy")) {
+            try {
+                pendingDynamoEnergy = new java.math.BigInteger(aNBT.getString("naqFuelPendingDynamoEnergy"));
+            } catch (NumberFormatException ignored) {
+                pendingDynamoEnergy = java.math.BigInteger.ZERO;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ looks

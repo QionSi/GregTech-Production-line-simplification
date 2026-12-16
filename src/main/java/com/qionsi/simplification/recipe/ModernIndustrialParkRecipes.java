@@ -4,8 +4,6 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.qionsi.simplification.MetaTileIDs;
@@ -46,9 +44,6 @@ public final class ModernIndustrialParkRecipes {
     /** Fluid amounts the design document gives in "kmb" (thousands of millibuckets). */
     private static final int KMB = 1_000;
 
-    /** Fluid id of the waste the naquadah oxide recipes give back, as the design document writes it. */
-    private static final int WASTE_FLUID_ID = 1340;
-
     /** How many recipes the design document lists for this pool. */
     private static final int EXPECTED_RECIPES = 6;
 
@@ -68,14 +63,19 @@ public final class ModernIndustrialParkRecipes {
      */
     public static void init() {
         if (registered) return;
+        // The recipes use Bartworks Werkstoff items, GT++ fluids and GoodGenerator materials, all of which are built
+        // during the other mods' own init. Deferring to the end of GregTech's postload also avoids touching
+        // GGMaterial before GoodGenerator has prepared its Werkstoff registry.
+        if (!deferred) {
+            deferred = true;
+            MyMod.LOG.info("The Modern Industrial Park recipes will be registered after GregTech's postload.");
+            GregTechAPI.sAfterGTPostload.add(ModernIndustrialParkRecipes::init);
+            return;
+        }
         if (!bartworksReady() || wasteFluid() == null) {
-            if (!deferred) {
-                deferred = true;
-                MyMod.LOG.info(
-                    "Bartworks has not built its materials yet; the Modern Industrial Park recipes will be registered "
-                        + "after GregTech's postload.");
-                GregTechAPI.sAfterGTPostload.add(ModernIndustrialParkRecipes::init);
-            }
+            MyMod.LOG.error(
+                "The Modern Industrial Park recipes could not be registered after GregTech's postload: Bartworks "
+                    + "materials or the GoodGenerator waste liquid are missing.");
             return;
         }
         registered = true;
@@ -138,12 +138,18 @@ public final class ModernIndustrialParkRecipes {
     }
 
     private static FluidStack wasteFluid() {
-        Fluid fluid = FluidRegistry.getFluid(WASTE_FLUID_ID);
-        return fluid == null ? null : new FluidStack(fluid, 1);
+        try {
+            return waste(1);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private static FluidStack waste(int amount) {
-        return new FluidStack(FluidRegistry.getFluid(WASTE_FLUID_ID), amount);
+        // Waste Liquid is GoodGenerator's GGMaterial.wasteLiquid. It used to be looked up as Forge fluid id 1340, which
+        // is only the id that liquid happened to receive in one pack; in another modpack id 1340 belongs to another mod
+        // and the recipe output silently becomes that mod's fluid.
+        return GGMaterial.wasteLiquid.getFluidOrGas(amount);
     }
 
     /** Neon, which GT++ keeps in its element registry rather than in GregTech's material registry. */

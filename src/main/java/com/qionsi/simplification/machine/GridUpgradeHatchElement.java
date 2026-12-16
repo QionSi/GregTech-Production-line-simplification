@@ -32,7 +32,9 @@ public enum GridUpgradeHatchElement implements IHatchElement<MTESimpleWaterPurif
         return (machine, tileEntity, textureIndex) -> {
             if (tileEntity == null) return false;
             IMetaTileEntity metaTileEntity = tileEntity.getMetaTileEntity();
-            return metaTileEntity instanceof MTEHatchGridUpgrade hatch && machine.addGridUpgradeHatch(hatch);
+            if (!(metaTileEntity instanceof MTEHatchGridUpgrade hatch)) return false;
+            hatch.updateTexture(textureIndex);
+            return machine.addGridUpgradeHatch(hatch);
         };
     }
 

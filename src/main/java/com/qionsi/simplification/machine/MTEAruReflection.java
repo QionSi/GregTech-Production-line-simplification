@@ -1,9 +1,15 @@
 package com.qionsi.simplification.machine;
 
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
+import static gregtech.api.enums.HatchElement.Energy;
+import static gregtech.api.enums.HatchElement.ExoticEnergy;
+import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_RESEARCH_COMPLETER;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_RESEARCH_COMPLETER_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_RESEARCH_COMPLETER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_RESEARCH_COMPLETER_GLOW;
+import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +26,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.qionsi.simplification.MyMod;
+import com.qionsi.simplification.block.ModBlocks;
 
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
@@ -27,6 +34,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -47,12 +56,8 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDataOutput;
  *
  * <h2>The structure</h2>
  *
- * The shape is {@code kongchiwl.schem}, a 279 x 275 x 275 WorldEdit schematic exported from 1.20.1, scaled to two
- * thirds (186 x 183 x 183) by nearest-neighbour resampling. Its single emerald block becomes the controller.
- * <p>
- * The first attempt used the schematic at full size and was unusable: structure checks walked 3.9 million positions,
- * so the projector and the NEI preview both crawled and the preview stopped early. Two thirds brings that down to
- * about 228,000, which is a normal size for GT's larger multiblocks.
+ * The shape is the 111 x 110 x 113 scan of the Aru structure. Its single emerald block becomes the controller, and
+ * every smooth quartz position accepts the maintenance, energy/exotic-energy and computation output hatches.
  * <p>
  * Air is written as a space, which StructureLib does not check at all, so only the non-air positions have to be
  * filled.
@@ -63,23 +68,17 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
     /** Structure piece name. */
     public static final String STRUCTURE_PIECE_MAIN = "main";
 
-    /**
-     * The blueprint is a placeholder on purpose: the real shape is going to be built in a save and exported with GT's
-     * structure scanner, and swapping it in is a matter of dropping the exported file next to this class and pointing
-     * {@code STRUCTURE_FILE_PATH} at it. Until then the machine is a single controller block so it can still be
-     * placed, opened and inspected.
-     */
     private static final String STRUCTURE_FILE_PATH = MyMod.MODID + ":multiblock/aru_reflection";
 
-    private static final String[][] shape = { { "~" } };
+    private static final String[][] shape = StructureBlueprintFile.read(STRUCTURE_FILE_PATH);
 
     /** Where the {@code ~} sits inside the shape, in the A/B/C order: across, up, deep. */
-    public static final int HORIZONTAL_OFF_SET = 0;
-    public static final int VERTICAL_OFF_SET = 0;
-    public static final int DEPTH_OFF_SET = 0;
+    public static final int HORIZONTAL_OFF_SET = 55;
+    public static final int VERTICAL_OFF_SET = 106;
+    public static final int DEPTH_OFF_SET = 5;
 
-    /** The design document asks for at least this many cut sandstone in the shell. */
-    public static final int MIN_CUT_SANDSTONE = 200;
+    /** The design document asks for at least this many smooth quartz blocks in the shell. */
+    public static final int MIN_SMOOTH_QUARTZ = 200;
 
     /** EU per unit of computation, as the design document states. */
     public static final int EU_PER_COMPUTATION = 100;
@@ -95,7 +94,7 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
     public static final long MAX_COMPUTATION = Integer.MAX_VALUE;
 
     /**
-     * A free casing-texture page for the cut sandstone hatch positions. GT's own casings live on page 0, so a high page
+     * A free casing-texture page for the smooth quartz hatch positions. GT's own casings live on page 0, so a high page
      * keeps out of their way.
      */
     private static final int CASING_PAGE = 120;
@@ -103,7 +102,7 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     private static IStructureDefinition<MTEAruReflection> DEFINITION;
 
-    private int cutSandstone;
+    private int smoothQuartzCasings;
 
     /**
      * 光学发送接口 / optical transmission connectors, and the cloud computation server hatches that extend them.
@@ -113,6 +112,9 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     /** Computation this machine has produced so far. */
     private long computation;
+
+    /** EU not yet converted into a whole unit of computation. */
+    private long computationRemainder;
 
     public MTEAruReflection(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -129,21 +131,30 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     // ------------------------------------------------------------------ structure
 
-    /**
-     * Reports the blueprint's size and gives the cut sandstone a casing texture.
-     * <p>
-     * The usual per-symbol counting is skipped on purpose: the blueprint is twenty-one million characters, and walking
-     * it twice at startup just to log a number is not worth the seconds.
-     */
-    /** Reports that the blueprint is not in place yet. */
+    /** Reports the blueprint's size and verifies the controller marker against the machine offsets. */
     public static void prepareStructure() {
+        StructureBlueprintFile
+            .verifyControllerPosition(STRUCTURE_FILE_PATH, shape, HORIZONTAL_OFF_SET, VERTICAL_OFF_SET, DEPTH_OFF_SET);
         MyMod.LOG.info(
-            "Aru's Reflection: the structure is a placeholder ({}x{}x{}); export the real shape from a save and drop "
-                + "it in as {}.mb to replace it",
+            "Aru's Reflection: structure blueprint is {} wide x {} tall x {} deep, controller at {}/{}/{} "
+                + "(the emerald block position)",
             StructureBlueprintFile.width(shape),
             StructureBlueprintFile.height(shape),
             StructureBlueprintFile.depth(shape),
-            STRUCTURE_FILE_PATH);
+            HORIZONTAL_OFF_SET,
+            VERTICAL_OFF_SET,
+            DEPTH_OFF_SET);
+    }
+
+    /** Registers the smooth quartz casing texture on the page reserved for this machine's hatches. */
+    private static int smoothQuartzCasingIndex() {
+        if (Textures.BlockIcons.casingTexturePages[CASING_PAGE] == null) {
+            Textures.BlockIcons.casingTexturePages[CASING_PAGE] = new ITexture[128];
+        }
+        if (Textures.BlockIcons.casingTexturePages[CASING_PAGE][0] == null && ModBlocks.aruStone != null) {
+            Textures.BlockIcons.casingTexturePages[CASING_PAGE][0] = TextureFactory.of(ModBlocks.aruStone, 10);
+        }
+        return CASING_INDEX;
     }
 
     private static IStructureDefinition<MTEAruReflection> getDefinition() {
@@ -153,9 +164,34 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     private static IStructureDefinition<MTEAruReflection> buildDefinition() {
         try {
-            StructureDefinition.Builder<MTEAruReflection> builder = StructureDefinition.builder();
-            builder.addShape(STRUCTURE_PIECE_MAIN, StructureUtility.transpose(shape));
-            return builder.build();
+            return StructureDefinition.<MTEAruReflection>builder()
+                .addShape(STRUCTURE_PIECE_MAIN, StructureUtility.transpose(shape))
+                .addElement('A', ofBlock(Blocks.diamond_block, 0))
+                .addElement('C', ofBlock(Blocks.gold_block, 0))
+                .addElement('T', ofBlock(Blocks.stone, 0))
+                .addElement('D', ofBlock(ModBlocks.aruSlabs[7], 0))
+                .addElement('E', ofBlock(ModBlocks.aruSlabs[3], 0))
+                .addElement('F', ofBlock(ModBlocks.aruSlabs[5], 0))
+                .addElement('G', ofBlock(ModBlocks.aruStairs[6], 0))
+                .addElement('H', ofBlock(ModBlocks.aruStairs[0], 0))
+                .addElement('I', ofBlock(ModBlocks.aruStairs[3], 0))
+                .addElement('J', ofBlock(ModBlocks.aruStone, 1))
+                .addElement('K', ofBlock(ModBlocks.aruStone, 3))
+                .addElement('L', ofBlock(ModBlocks.aruStone, 4))
+                .addElement('M', ofBlock(ModBlocks.aruStone, 5))
+                .addElement('N', ofBlock(ModBlocks.aruStone, 6))
+                .addElement('O', ofBlock(ModBlocks.aruStone, 9))
+                .addElement(
+                    'P',
+                    buildHatchAdder(MTEAruReflection.class)
+                        .atLeast(Maintenance, Energy.or(ExoticEnergy), AruDataOutputHatchElement.INSTANCE)
+                        .casingIndex(smoothQuartzCasingIndex())
+                        .hint(1)
+                        .buildAndChain(onElementPass(x -> ++x.smoothQuartzCasings, ofBlock(ModBlocks.aruStone, 10))))
+                .addElement('Q', ofBlock(ModBlocks.aruStone, 11))
+                .addElement('R', ofBlock(ModBlocks.aruStone, 12))
+                .addElement('S', ofBlock(ModBlocks.aruWalls[3], 0))
+                .build();
         } catch (Throwable t) {
             MyMod.LOG.error(
                 "Could not build Aru's Reflection structure definition; falling back to a single block so the game "
@@ -174,9 +210,18 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        smoothQuartzCasings = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFF_SET, VERTICAL_OFF_SET, DEPTH_OFF_SET, errors)) return;
+        checkCasingMin(errors, smoothQuartzCasings, MIN_SMOOTH_QUARTZ);
         checkOneMaintenanceHatch(errors);
         checkHasAnyEnergy(errors);
+    }
+
+    @Override
+    public void clearHatches() {
+        super.clearHatches();
+        mDataOutHatches.clear();
+        smoothQuartzCasings = 0;
     }
 
     @Override
@@ -205,7 +250,7 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
             "\u00a77The controller sits where the emerald block was: column " + (HORIZONTAL_OFF_SET + 1)
                 + ", level "
                 + (VERTICAL_OFF_SET + 1)
-                + " from the bottom, depth "
+                + " from the top, depth "
                 + (DEPTH_OFF_SET + 1)
                 + ".",
             "\u00a77The shape is " + StructureBlueprintFile.width(shape)
@@ -214,15 +259,15 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
                 + " tall x "
                 + StructureBlueprintFile.depth(shape)
                 + " deep.",
-            "\u00a77Cut sandstone takes every hatch; at least " + MIN_CUT_SANDSTONE + " of them are in the shell.",
+            "\u00a77Smooth quartz takes every hatch; at least " + MIN_SMOOTH_QUARTZ + " of them are in the shell.",
             "\u00a77Air in the original schematic is not required to be air.",
-            "\u00a7eHint 1 dot: \u00a77Energy, maintenance, input and output hatches - any cut sandstone" };
+            "\u00a7eHint 1 dot: \u00a77Maintenance, energy / laser target and computation output hatches - any smooth quartz" };
     }
 
     /**
      * Takes a hatch into this machine's list if it is a data output hatch.
      * <p>
-     * The hatch is also given this machine's casing texture, so it looks like the cut sandstone it replaced - the
+     * The hatch is also given this machine's casing texture, so it looks like the smooth quartz it replaced - the
      * design asks for the hatch texture to match the structure block.
      */
     public boolean addDataOutputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
@@ -250,12 +295,16 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
     /**
      * Adds the computation an amount of spent EU buys.
      * <p>
-     * The design document states the ratio plainly: {@value #EU_PER_COMPUTATION} EU per unit. The running total is kept
-     * on the machine and saved with it, and is capped at {@value #MAX_COMPUTATION}.
+     * The design document states the ratio plainly: {@value #EU_PER_COMPUTATION} EU per unit. Leftover EU is carried
+     * to the next tick so the ratio stays exact. The running total is kept on the machine and saved with it, and is
+     * capped at {@value #MAX_COMPUTATION}.
      */
     protected void produceComputation(long euSpent) {
         if (euSpent <= 0) return;
         long produced = euSpent / EU_PER_COMPUTATION;
+        long remainder = euSpent % EU_PER_COMPUTATION + computationRemainder;
+        produced += remainder / EU_PER_COMPUTATION;
+        computationRemainder = remainder % EU_PER_COMPUTATION;
         if (produced <= 0) return;
         long total = computation + produced;
         computation = total > MAX_COMPUTATION ? MAX_COMPUTATION : total;
@@ -269,9 +318,17 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
      */
     protected void outputComputation() {
         if (computation <= 0 || mDataOutHatches.isEmpty()) return;
+        int hatchCount = 0;
+        for (MTEHatchDataOutput hatch : mDataOutHatches) {
+            if (hatch != null) hatchCount++;
+        }
+        if (hatchCount == 0) return;
+        // Split the computation between the output hatches the way GT's Quantum Computer does. Giving every hatch
+        // the full amount used to make two or more output hatches multiply the produced computation.
+        long packetSize = computation / hatchCount;
         for (MTEHatchDataOutput hatch : mDataOutHatches) {
             if (hatch == null) continue;
-            hatch.providePacket(new QuantumDataPacket(computation));
+            hatch.providePacket(new QuantumDataPacket(packetSize));
         }
         computation = 0;
     }
@@ -280,6 +337,35 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (aBaseMetaTileEntity.isServerSide() && aTick % 20 == 0) outputComputation();
+    }
+
+    /**
+     * Keeps the machine in a twenty-tick work cycle while there is energy to draw.
+     * <p>
+     * The design document specifies no recipe, only "burn EU and yield computation"; the machine therefore consumes
+     * the maximum EU/t its energy hatches can deliver and converts it at {@value #EU_PER_COMPUTATION} EU per unit.
+     */
+    @Override
+    public CheckRecipeResult checkProcessing() {
+        long availableEu = getMaxInputEu();
+        if (availableEu <= 0) {
+            lEUt = 0;
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
+        mMaxProgresstime = 20;
+        mEfficiency = 10_000;
+        mEfficiencyIncrease = 10_000;
+        lEUt = -availableEu;
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
+    public boolean onRunningTick(ItemStack aStack) {
+        long euUsed = getActualEnergyUsage();
+        if (!super.onRunningTick(aStack)) return false;
+        produceComputation(euUsed);
+        return true;
     }
 
     @Override
@@ -294,12 +380,14 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setLong("aruComputation", computation);
+        aNBT.setLong("aruComputationRemainder", computationRemainder);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         computation = aNBT.getLong("aruComputation");
+        computationRemainder = aNBT.getLong("aruComputationRemainder");
     }
 
     // ------------------------------------------------------------------ looks
@@ -347,8 +435,6 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
         }
         tt.addSeparator()
             .addInfo(lang("consumes") + EU_PER_COMPUTATION + lang("perComputation"))
-            .addUnlimitedTierSkips()
-            .addSupportMultiAmp()
             .addSeparator()
             .beginStructureBlock(
                 StructureBlueprintFile.width(shape),
@@ -356,13 +442,11 @@ public class MTEAruReflection extends MTEExtendedPowerMultiBlockBase<MTEAruRefle
                 StructureBlueprintFile.depth(shape),
                 false)
             .addController(lang("controllerWhere"))
-            .addCasing(MIN_CUT_SANDSTONE + "+", lang("casing"), false)
+            .addCasing(MIN_SMOOTH_QUARTZ + "+", lang("casing"), false)
             .addEnergyHatch("1+", lang("anyCasing"), 1)
             .addMaintenanceHatch("1", lang("anyCasing"), 1)
-            .addInputHatch("1+", lang("anyCasing"), 1)
-            .addOutputHatch("1+", lang("anyCasing"), 1)
-            .addInputBus("1+", lang("anyCasing"), 1)
-            .addOutputBus("1+", lang("anyCasing"), 1)
+            .addOtherStructurePart(lang("laserTarget"), lang("anyCasing"), 1)
+            .addOtherStructurePart(lang("dataOutput"), lang("anyCasing"), 1)
             .toolTipFinisher();
         return tt;
     }

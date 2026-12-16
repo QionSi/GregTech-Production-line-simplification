@@ -3,6 +3,7 @@ package com.qionsi.simplification.block;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemSlab;
 import net.minecraft.item.ItemStack;
 
 import com.qionsi.simplification.MyMod;
@@ -72,11 +73,15 @@ public final class ModBlocks {
 
                 BlockAruSlab single = new BlockAruSlab(false, i, name);
                 single.setCreativeTab(CreativeTabs.tabBlock);
-                GameRegistry.registerBlock(single, "aru_slab_" + name);
+                BlockAruSlab doubled = new BlockAruSlab(true, i, name);
+                GameRegistry.registerBlock(single, ItemAruSlab.class, "aru_slab_" + name, single, doubled, false);
                 aruSlabs[i] = single;
 
-                BlockAruSlab doubled = new BlockAruSlab(true, i, name);
-                GameRegistry.registerBlock(doubled, "aru_double_slab_" + name);
+                // Vanilla registers an ItemSlab for the double block as well; its getSubBlocks() hides that item from
+                // NEI / the creative tab. Keeping the item matches vanilla and lets block drops and pick-block work
+                // through the normal ItemSlab path.
+                GameRegistry
+                    .registerBlock(doubled, ItemAruSlab.class, "aru_double_slab_" + name, single, doubled, true);
                 aruDoubleSlabs[i] = doubled;
 
                 single.link((BlockAruSlab) aruDoubleSlabs[i]);
@@ -126,6 +131,17 @@ public final class ModBlocks {
             int meta = stack.getItemDamage();
             if (meta < 0 || meta >= BlockAruStone.NAMES.length) meta = 0;
             return super.getUnlocalizedName() + "." + BlockAruStone.NAMES[meta];
+        }
+    }
+
+    /**
+     * The single slab's item. It has to be an ItemSlab so that placing a second single slab on the same block converts
+     * it to the double slab block; a plain ItemBlock would only place another single slab.
+     */
+    public static class ItemAruSlab extends ItemSlab {
+
+        public ItemAruSlab(Block block, BlockAruSlab single, BlockAruSlab doubled, Boolean isDouble) {
+            super(block, single, doubled, isDouble.booleanValue());
         }
     }
 }

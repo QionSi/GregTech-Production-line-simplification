@@ -1,10 +1,12 @@
 package com.qionsi.simplification.block;
 
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
@@ -64,6 +66,19 @@ public class BlockAruSlab extends BlockSlab {
     @Override
     public String func_150002_b(int meta) {
         return getUnlocalizedName();
+    }
+
+    /**
+     * 原版 BlockStoneSlab 的做法：双层台阶的物品存在，但不放进创造模式/NEI 的子物品列表。
+     * 只列出单层台阶，避免同名重复项出现在物品列表中。
+     */
+    @Override
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @SideOnly(Side.CLIENT)
+    public void getSubBlocks(Item item, CreativeTabs tab, List list) {
+        if (!doubled) {
+            list.add(new ItemStack(item, 1, 0));
+        }
     }
 
     @Override

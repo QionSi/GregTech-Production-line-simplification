@@ -167,6 +167,9 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
      */
     private BigInteger finalConsumption = BigInteger.ZERO;
 
+    /** Parallels the current run actually calculated, used to charge the coolant for what really ran. */
+    private int lastRunParallels = 1;
+
     public MTETranscendentCatalystMaker(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
         startAtOneParallel();
@@ -515,6 +518,10 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
 
             @Override
             protected @Nonnull CheckRecipeResult onRecipeStart(@Nonnull GTRecipe recipe) {
+                // Remember the actual parallel count of this run. The helper can lower it below maxParallel when the
+                // inputs or the output space do not allow that many, and the coolant must only be charged for the
+                // parallels that actually run.
+                lastRunParallels = Math.max(1, calculatedParallels);
                 finalConsumption = parallelCost.multiply(BigInteger.valueOf(-calculatedParallels));
                 // Energy is taken out of the wireless network all at once, as the mixer does it. If the balance has
                 // dropped below what the run costs between the check above and this call, the run is refused and the
@@ -605,7 +612,10 @@ public class MTETranscendentCatalystMaker extends MTEExtendedPowerMultiBlockBase
             // drained up to the int limit. hasCoolant() above has already established that at least this much is
             // there, so nothing is taken that is not owed.
             FluidStack wanted = coolant.fluid.copy();
-            wanted.amount = (int) Math.min(wantedAmount, (long) Integer.MAX_VALUE);
+            // Use the parallels the run actually calculated, not the requested ones: ParallelHelper can lower them
+            // when inputs run out or the output is protected, and charging for the requested count over-consumes.
+            long actualAmount = (long) coolant.amount * Math.max(1, lastRunParallels);
+            wanted.amount = (int) Math.min(actualAmount, (long) Integer.MAX_VALUE);
             depleteInput(wanted);
         }
         return result;

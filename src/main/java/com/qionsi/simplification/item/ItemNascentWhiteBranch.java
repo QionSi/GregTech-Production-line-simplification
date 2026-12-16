@@ -228,6 +228,9 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
     /** Set after the first failure so a broken tick cannot flood the log. */
     private static boolean effectsFailureReported;
 
+    /** Players whose {@code allowFlying} was switched on by this item, so taking it off only undoes its own grant. */
+    private static final java.util.Set<String> FLIGHT_GRANTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private static void applyEffects(EntityPlayer player, boolean justEquipped) {
         // Each effect is guarded on its own. They used to share one try, and the "report once" flag below then hid
         // every later failure - which is exactly what makes "it works in single player but half works on a server"
@@ -279,8 +282,10 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
             MyMod.LOG.error("The Nascent White Branch could not take its health bonus back.", t);
         }
 
-        // Flight is only taken back from players who do not have it for another reason.
-        if (!player.capabilities.isCreativeMode) {
+        // Flight is taken back only when this item was the one that granted it. Players who could already fly from
+        // another bauble or piece of equipment keep it.
+        boolean grantedByBranch = FLIGHT_GRANTED.remove(player.getCommandSenderName());
+        if (grantedByBranch && !player.capabilities.isCreativeMode) {
             player.capabilities.allowFlying = false;
             player.capabilities.isFlying = false;
             player.sendPlayerAbilities();
@@ -469,6 +474,7 @@ public class ItemNascentWhiteBranch extends Item implements IBauble {
     private static void keepFlying(EntityPlayer player) {
         if (!player.capabilities.allowFlying) {
             player.capabilities.allowFlying = true;
+            FLIGHT_GRANTED.add(player.getCommandSenderName());
             player.sendPlayerAbilities();
         }
     }

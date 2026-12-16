@@ -239,9 +239,10 @@ public final class MolecularPolymerRecipes {
                     + "controller recipe stays unregistered.");
             return;
         }
-        controllerRegistered = true;
         registerControllerAssembler();
-        MyMod.LOG.info("Registered the Molecular Polymer Fabricator controller recipe after load complete.");
+        if (controllerRegistered) {
+            MyMod.LOG.info("Registered the Molecular Polymer Fabricator controller recipe after load complete.");
+        }
     }
 
     private static void registerControllerAssembler() {
@@ -271,6 +272,7 @@ public final class MolecularPolymerRecipes {
             .duration(300 * SECONDS)
             .eut(8_000)
             .addTo(RecipeMaps.assemblerRecipes);
+        controllerRegistered = true;
     }
 
     /**

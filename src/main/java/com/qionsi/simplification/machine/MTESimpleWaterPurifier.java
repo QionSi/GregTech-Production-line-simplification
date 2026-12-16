@@ -168,7 +168,7 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
     public static final int MAX_PARALLEL = 2_147_483_640;
 
     /** Number of lines the tooltip takes from the language file; missing ones are skipped. */
-    private static final int TOOLTIP_LINES = 14;
+    private static final int TOOLTIP_LINES = 16;
 
     private static IStructureDefinition<MTESimpleWaterPurifier> DEFINITION;
 
@@ -385,12 +385,6 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
         reinforcedCasings = 0;
         structureTier = 0;
         gridUpgradeHatches.clear();
-        // A new structure means a new run: forget the previous variation and any punishment.
-        powerMultiplier = 1.0D;
-        powerMarker = 0;
-        offTargetTicks = 0;
-        penaltyApplied = false;
-        baseEut = 0;
         int tier = chipTier();
         if (tier == 0) {
             MyMod.LOG.warn(
@@ -514,6 +508,10 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
 
             @Override
             protected @Nonnull CheckRecipeResult onRecipeStart(@Nonnull GTRecipe recipe) {
+                // Reset the variable power state for each run. Keeping it in checkMachine() meant the second recipe
+                // started with powerMarker already at 25/75, the previous recipe's baseEut and penaltyApplied still
+                // set; checkMachine() can also fire mid-run on a structure check.
+                resetVariablePowerState();
                 if (!wirelessEnergyMode || !hasGridUpgrade()) return CheckRecipeResultRegistry.SUCCESSFUL;
                 finalConsumption = BigInteger.valueOf(recipe.mEUt)
                     .multiply(BigInteger.valueOf(recipe.mDuration))
@@ -600,6 +598,15 @@ public class MTESimpleWaterPurifier extends MTEExtendedPowerMultiBlockBase<MTESi
         } else {
             offTargetTicks = 0;
         }
+    }
+
+    /** Forgets the previous run's power variation and punishment. Called when a new recipe starts. */
+    private void resetVariablePowerState() {
+        powerMultiplier = 1.0D;
+        powerMarker = 0;
+        offTargetTicks = 0;
+        penaltyApplied = false;
+        baseEut = 0;
     }
 
     /** Reduces every fluid this run will output, once. */
