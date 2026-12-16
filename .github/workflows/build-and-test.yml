@@ -10,4 +10,7 @@ on:
 jobs:
   build-and-test:
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
+    with:
+      # Skip runServer: GTNH 2.9.3's default BartWorks Ross Ruin config contains unregistered machine IDs.
+      client-only: true
     secrets: inherit
